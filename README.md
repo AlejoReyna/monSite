@@ -107,7 +107,7 @@ The root layout reads the language cookie, so pages render per request rather th
 - **Add/adjust a home panel:** edit the `PANELS` array and imports in `src/components/v3/hero-carousel-sequence.tsx`; each panel is its own `*-gateway.tsx` component with a colocated CSS module.
 - **Project data:** `src/components/v3/data/` and `src/components/data/`.
 - **Per-panel top-bar color:** `PANEL_THEME_COLORS` in `hero-carousel-sequence.tsx`.
-- **Hero art:** animated WebP at `public/coffee-desktop.webp` plus its first frame, `public/coffee-desktop-still.webp`, which paints with the page until the animation has downloaded. The original `public/16.gif` is retained as source material. Mobile uses its existing smaller assets in `public/mobile/`.
+- **Hero art:** animated WebP at `public/coffee-desktop.webp` plus its first frame, `public/coffee-desktop-still.webp`, which paints with the page until the animation has downloaded. The original GIF (`public/16.gif`) was removed to keep the repo small; recover it from git history with `git show 68d4f0d:public/16.gif > 16.gif`. Mobile uses its existing smaller assets in `public/mobile/`.
 - **Desktop icons:** pre-sized WebPs in `public/desktop-icons/` (192px on the short side), served without the image optimizer so they load with the page.
 
 ---
@@ -124,6 +124,6 @@ The root layout reads the language cookie, so pages render per request rather th
   [docs/gameboy-ai-mcp.md](docs/gameboy-ai-mcp.md).
 
 - Desktop artwork is served as static files (not through `next/image`) to preserve animation. The animation is lossy WebP at quality 80: 1,669,306 bytes, 90.2% smaller than the source GIF (17,020,818) and 72.1% smaller than the previous lossless WebP (5,992,350), with the same frames, transparency and timing. At 1:1 the only visible difference is slightly smoothed GIF dithering.
-- Recreate the animation with `gif2webp -lossy -q 80 -m 6 public/16.gif -o public/coffee-desktop.webp`. The still is frame 1 (836×1943 at offset 206,32) padded onto the 1268×2000 canvas and encoded with `cwebp -q 80 -m 6`, so it lines up exactly with the animation.
-- The wallpaper is `public/macos-wallpaper-purple.webp`: `cwebp -q 90 -m 6 -sharp_yuv -f 0 -sns 0` from the JPG (88 KB vs 832 KB), with settings that keep its film grain.
+- Recreate the animation from that GIF with `gif2webp -lossy -q 80 -m 6 16.gif -o public/coffee-desktop.webp`. The still is frame 1 (836×1943 at offset 206,32) padded onto the 1268×2000 canvas and encoded with `cwebp -q 80 -m 6`, so it lines up exactly with the animation.
+- The wallpaper is `public/macos-wallpaper-purple.webp`: `cwebp -q 90 -m 6 -sharp_yuv -f 0 -sns 0` from the JPG (88 KB vs 832 KB), with settings that keep its film grain. The JPG is in git history: `git show 68d4f0d:public/macos-wallpaper-purple.jpg`.
 - Panels use `100svh` and gesture handling tuned for mobile; test scroll-vs-advance behavior on a real device when changing panel heights.
