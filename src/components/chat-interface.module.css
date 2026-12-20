@@ -113,23 +113,23 @@
 .prompt { display: inline-flex; gap: 1ch; flex-shrink: 0; color: var(--term-accent); font-weight: 600; user-select: none; }
 .directory { color: var(--term-text); }
 /* The intro reads as a shell session: `$ whoami`, then who Alexis is and what to do next. */
-.welcomeBody { width: 100%; max-width: 62ch; margin: .5em 0 1.3em; text-align: left; }
-.whoamiLine { display: flex; align-items: baseline; gap: 1ch; margin: 0 0 .9em; color: var(--term-muted); }
+.welcomeBody { width: 100%; max-width: 62ch; margin: .3em 0 1em; text-align: left; }
+.whoamiLine { display: flex; align-items: baseline; gap: 1ch; margin: 0 0 .45em; color: var(--term-muted); }
 .whoamiPrompt { color: var(--term-accent); font-weight: 600; user-select: none; }
 .welcomeTitle {
   margin: 0 0 .2em;
   color: var(--term-text);
   font-family: var(--font-geist-mono), Menlo, Monaco, monospace;
-  font-size: clamp(28px, min(8cqi, 10cqb), 54px);
+  font-size: clamp(24px, min(7cqi, 8.5cqb), 46px);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -.03em;
 }
 .welcomeTagline {
-  margin: 0 0 1em;
+  margin: 0 0 .75em;
   color: var(--term-text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-  font-size: clamp(16px, min(4cqi, 5cqb), 26px);
+  font-size: clamp(15px, min(3.4cqi, 4.2cqb), 22px);
   font-weight: 700;
   line-height: 1.2;
   white-space: normal;
@@ -146,18 +146,26 @@
 .introControls[data-revealed="true"] { opacity: 1; visibility: visible; transition: opacity var(--terminal-intro-fade, 220ms) ease-out; }
 .root[data-intro-reduced="true"] .introControls { transition: none; }
 .introActions { display: flex; flex-wrap: wrap; gap: 10px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
-.introActions a, .introActions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1; text-decoration: none; cursor: pointer; }
+.introActions a, .introActions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; cursor: pointer; }
 .introActions .ctaPrimary { border: 0; background: var(--term-accent); color: #1a0f12; font-weight: 700; }
 .introActions .ctaPrimary:hover { background: #ffa092; }
 .introActions .ctaSecondary, .introActions .ctaIcon { border: 1px solid #4a4556; background: transparent; color: var(--term-text); }
 .introActions .ctaSecondary:hover, .introActions .ctaIcon:hover { border-color: #6a6476; background: #ffffff0a; }
-.introActions .ctaIcon { width: 40px; padding: 0; }
+.introActions .ctaIcon { width: 36px; padding: 0; }
+/* On the welcome screen the three destinations sit on one row so the whole intro fits without scrolling. */
+.root:not(.compact) .scrollback[data-welcome-only="true"] > .welcome { gap: .9em; }
+.root:not(.compact) .welcome .menu { margin: 0; padding: 0; }
+.root:not(.compact) .welcome .menuOptions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5em; padding: 0; }
+.root:not(.compact) .welcome .menu button { grid-column: auto; grid-template-columns: 1ch auto auto; justify-content: start; gap: .8ch; min-height: 36px; padding: .35em .6em; text-align: left; }
+.root:not(.compact) .welcome .menu button:last-child { grid-column: auto; }
+.root:not(.compact) .welcome .menuLabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.root:not(.compact) .welcome .menuCommand { grid-column: 3; grid-row: 1; }
 /* Suggested questions start a conversation with the assistant in one click. */
-.welcomeAsk { display: flex; flex-direction: column; gap: .6em; }
+.welcomeAsk { display: flex; flex-direction: column; gap: .45em; }
 .askLabel { display: flex; align-items: center; gap: .6ch; margin: 0; color: var(--term-muted); font-size: .9em; }
 .askLabel svg { color: var(--term-accent); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
-.chips button { min-height: 36px; padding: 0 14px; border: 1px solid #3a3546; border-radius: 18px; background: #201d28; color: #e6e2ee; font-size: 13px; line-height: 1.2; text-align: left; cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+.chips button { min-height: 30px; padding: 0 12px; border: 1px solid #3a3546; border-radius: 15px; background: #201d28; color: #e6e2ee; font-size: 12.5px; line-height: 1.2; text-align: left; cursor: pointer; }
 .chips button:hover:not(:disabled) { border-color: var(--term-accent); color: #fff; }
 .chips button:disabled { opacity: .55; cursor: default; }
 .muted { color: var(--term-muted); }
@@ -244,6 +252,7 @@
   .introActions a, .introActions button { min-height: 44px; }
   .introActions .ctaIcon { width: 44px; }
   .chips button { min-height: 44px; }
+  .root:not(.compact) .welcome .menu button { min-height: 44px; }
   .titlebar { min-height: 40px; }
   .windowControls { gap: 12px; }
   .windowControls button { position: relative; }
