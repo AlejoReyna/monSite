@@ -66,7 +66,7 @@ export default function Home() {
 }
 ```
 
-`src/app/layout.tsx` wraps every route with the language and navigation providers, the loaded fonts (Geist, Bebas Neue, Cormorant Garamond, Space Mono, Press Start 2P), PWA/iOS metadata, and `AppChrome` (the shared nav/status shell).
+`src/app/layout.tsx` wraps every route with the language and navigation providers, the loaded fonts (Geist, Geist Mono, Bebas Neue, Cormorant Garamond, Space Mono), PWA/iOS metadata, and `AppChrome` (the shared nav/status shell).
 
 ### Home panel sequence — `src/components/v3/hero-carousel-sequence.tsx`
 
@@ -74,12 +74,9 @@ A wheel/swipe-driven sequence that advances one panel at a time and tints the br
 
 | # | Panel | Component |
 | --- | --- | --- |
-| 0 | Inicio | `v2/hero-v2.tsx` — night-sky hero with the draggable AI chat terminal |
-| 1 | This Cafetería | `this-cafeteria-gateway.tsx` |
-| 2 | Plebes | `plebes-project-gateway.tsx` |
-| 3 | NoNamedBot | `nonamedbot-gateway.tsx` |
-| 4 | Wedding Service | `wedding-service-gateway.tsx` |
-| 5 | Get in touch | `contact-gateway.tsx` — pixel-art contact panel |
+| 0 | Inicio | `v2/hero-v2.tsx` — macOS desktop with the terminal intro and the AI assistant |
+| 1 | Projects | `case-study/case-study-window.tsx` — one case study window for every project, filled from `CASE_STUDIES` in `src/lib/desktop/portfolio-content.ts` |
+| 2 | Get in touch | `contact-gateway.tsx` — pixel-art contact panel |
 
 ### Other routes
 
@@ -105,7 +102,8 @@ The root layout reads the language cookie, so pages render per request rather th
 
 ## Editing common things
 
-- **Add/adjust a home panel:** edit the `PANELS` array and imports in `src/components/v3/hero-carousel-sequence.tsx`; each panel is its own `*-gateway.tsx` component with a colocated CSS module.
+- **Add/adjust a home panel:** edit the `PANELS` array and imports in `src/components/v3/hero-carousel-sequence.tsx`.
+- **Add or edit a case study:** add the project to `CURATED_PROJECTS` and its entry to `CASE_STUDIES` in `src/lib/desktop/portfolio-content.ts`.
 - **Project data:** `src/components/v3/data/` and `src/components/data/`.
 - **Per-panel top-bar color:** `PANEL_THEME_COLORS` in `hero-carousel-sequence.tsx`.
 - **Hero art:** animated WebP at `public/coffee-desktop.webp` plus its first frame, `public/coffee-desktop-still.webp`, which paints with the page until the animation has downloaded. The original GIF (`public/16.gif`) was removed to keep the repo small; recover it from git history with `git show 68d4f0d:public/16.gif > 16.gif`. Mobile uses its existing smaller assets in `public/mobile/`.
