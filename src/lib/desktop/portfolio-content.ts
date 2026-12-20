@@ -88,6 +88,39 @@ export const CURATED_PROJECTS: CuratedProject[] = [
       es: "App nativa de compras para iOS y Android de monetta.mx, con catálogo en vivo de Shopify y recomendaciones en el dispositivo.",
     },
   },
+  {
+    id: "aipenguins",
+    title: "AI Penguins",
+    category: "Club Penguin / AI world",
+    tags: ["Docker", "Raspberry Pi", "K3s", "AI bots"],
+    href: "https://aipenguins.xyz",
+    summary: {
+      en: "Self-hosted Club Penguin world with AI-driven penguins, running on a Raspberry Pi.",
+      es: "Mundo de Club Penguin autohospedado con pingüinos impulsados por IA, corriendo en una Raspberry Pi.",
+    },
+  },
+  {
+    id: "clabe402",
+    title: "Clabe402",
+    category: "AI / Inference credits",
+    tags: ["CoDi", "OpenAI-compatible API", "vLLM", "TypeScript"],
+    href: "https://www.clabe402.xyz",
+    summary: {
+      en: "AI inference credits in Mexican pesos, topped up with CoDi, through an OpenAI-compatible API.",
+      es: "Créditos de inferencia de IA en pesos mexicanos, recargados con CoDi, vía una API compatible con OpenAI.",
+    },
+  },
+  {
+    id: "cards402",
+    title: "Cards402",
+    category: "Shopify / Gift cards",
+    tags: ["Shopify", "CoDi", "pey", "AWS", "Python"],
+    href: "https://cards402.xyz",
+    summary: {
+      en: "Batch Shopify gift cards for Mexican stores, paid with a single CoDi push via pey and delivered over WhatsApp.",
+      es: "Tarjetas de regalo de Shopify en lote para tiendas mexicanas, pagadas con un solo push CoDi vía pey y entregadas por WhatsApp.",
+    },
+  },
 ];
 
 export const ABOUT_PORTFOLIO = CV_ONE_LINER;
