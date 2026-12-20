@@ -3,7 +3,7 @@
 import { useCopy } from "@/components/use-copy";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import Image from "next/image";
-import { Download, Folder, Github, Linkedin, Mail, Maximize2, Minimize2, Minus, Square, X } from "lucide-react";
+import { Download, Folder, Github, Linkedin, Mail, Maximize2, Minimize2, Minus, Sparkles, Square, X } from "lucide-react";
 import { useLanguage } from "@/components/lang-context";
 import { ContactEmailForm } from "@/components/contact-gateway";
 import { useChat } from "@/hooks/useChat";
@@ -362,6 +362,12 @@ export default function ChatInterface({
             </nav>
           </div>
           {renderMenu("welcome")}
+          {!compact && <div className={`${styles.welcomeAsk} ${styles.introControls}`} data-revealed={intro.controlsVisible} style={revealDelay(INTRO_ACTION_COUNT + menuItems.length)} inert={!intro.controlsVisible}>
+            <p className={styles.askLabel}><Sparkles size={14} aria-hidden="true" />{copy.askAssistant}</p>
+            <div className={styles.chips} role="group" aria-label={copy.askAssistant}>
+              {copy.examples.map(example => <button type="button" key={example} disabled={busy} onClick={() => execute(example)}>{example}</button>)}
+            </div>
+          </div>}
         </div>}
         {entries.map(item => item.source === "local" ? renderLocal(item.entry) : <div key={item.entry.id} className={styles.turn}>
           {item.entry.role === "user"

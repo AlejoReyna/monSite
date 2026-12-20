@@ -152,6 +152,14 @@
 .introActions .ctaSecondary, .introActions .ctaIcon { border: 1px solid #4a4556; background: transparent; color: var(--term-text); }
 .introActions .ctaSecondary:hover, .introActions .ctaIcon:hover { border-color: #6a6476; background: #ffffff0a; }
 .introActions .ctaIcon { width: 40px; padding: 0; }
+/* Suggested questions start a conversation with the assistant in one click. */
+.welcomeAsk { display: flex; flex-direction: column; gap: .6em; }
+.askLabel { display: flex; align-items: center; gap: .6ch; margin: 0; color: var(--term-muted); font-size: .9em; }
+.askLabel svg { color: var(--term-accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+.chips button { min-height: 36px; padding: 0 14px; border: 1px solid #3a3546; border-radius: 18px; background: #201d28; color: #e6e2ee; font-size: 13px; line-height: 1.2; text-align: left; cursor: pointer; }
+.chips button:hover:not(:disabled) { border-color: var(--term-accent); color: #fff; }
+.chips button:disabled { opacity: .55; cursor: default; }
 .muted { color: var(--term-muted); }
 .menu { min-width: 0; margin: 1em 0 0; padding: .3em .55em .45em; }
 .menuOptions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75em; padding: .6em .2em; }
@@ -235,6 +243,7 @@
 @media (max-width: 767px), (pointer: coarse) {
   .introActions a, .introActions button { min-height: 44px; }
   .introActions .ctaIcon { width: 44px; }
+  .chips button { min-height: 44px; }
   .titlebar { min-height: 40px; }
   .windowControls { gap: 12px; }
   .windowControls button { position: relative; }

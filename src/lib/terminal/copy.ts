@@ -8,7 +8,7 @@ export const TERMINAL_ABOUT: Record<Language, string> = {
 export const TERMINAL_COPY = {
   en: {
     whoamiCommand: "whoami", taglineLead: "AI agents, cloud and", taglineAccent: "payments.",
-    downloadCv: "Download CV", contactMe: "Contact me", introActions: "CV, contact and profiles",
+    downloadCv: "Download CV", contactMe: "Contact me", introActions: "CV, contact and profiles", askAssistant: "Ask my assistant",
     assistantInvitation: "Or talk to my AI assistant :)", socialLinks: "Social profiles",
     navigation: "Navigation", destination: "Destination", command: "Command",
     compactWelcome: "Full-stack developer",
@@ -44,7 +44,7 @@ export const TERMINAL_COPY = {
   },
   es: {
     whoamiCommand: "whoami", taglineLead: "Agentes de IA, nube y", taglineAccent: "pagos.",
-    downloadCv: "Descargar CV", contactMe: "Contáctame", introActions: "CV, contacto y perfiles",
+    downloadCv: "Descargar CV", contactMe: "Contáctame", introActions: "CV, contacto y perfiles", askAssistant: "Pregúntale a mi asistente",
     assistantInvitation: "O habla con mi asistente de IA :)", socialLinks: "Redes sociales",
     navigation: "Navegación", destination: "Destino", command: "Comando",
     compactWelcome: "Desarrollador full-stack",

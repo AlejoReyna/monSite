@@ -6,53 +6,17 @@ import { DEFAULT_LANGUAGE, resolveLanguage, type Language } from '@/lib/language
 import { CONVERSATION_DIRECTION } from '@/lib/dialogue/experience';
 import { buildDirection, detectTopic, type Topic } from '@/lib/profile/direction';
 import { CURATED_PROJECTS } from '@/lib/desktop/portfolio-content';
+import { resolveChatProvider, type ChatProviderConfig } from '@/lib/ai/chat-provider';
 
-// ---------------------------------------------------------------------------
-// Provider resolution — mirrors the BNBHacks cascade-ai pattern
-// ---------------------------------------------------------------------------
-
-type ChatProvider = 'openai' | 'kimi';
-
-type ProviderConfig = {
-  provider: ChatProvider;
-  apiKey: string | undefined;
-  baseURL?: string;
-  model: string;
-  maxTokens?: number;
-};
-
-function resolveProvider(): ChatProvider {
-  const env = process.env.CHAT_PROVIDER?.trim().toLowerCase();
-  if (env === 'kimi') return 'kimi';
-  if (env === 'openai') return 'openai';
-  // Auto-detect: if a Kimi/Moonshot key is present, use Kimi
-  return process.env.MOONSHOT_API_KEY || process.env.KIMI_API_KEY ? 'kimi' : 'openai';
-}
-
-function resolveProviderConfig(): ProviderConfig {
-  const provider = resolveProvider();
-  if (provider === 'kimi') {
-    return {
-      provider,
-      apiKey: process.env.MOONSHOT_API_KEY ?? process.env.KIMI_API_KEY,
-      baseURL: process.env.KIMI_BASE_URL ?? 'https://api.moonshot.ai/v1',
-      model: process.env.KIMI_MODEL ?? 'kimi-k2.6',
-      maxTokens: 900,
-    };
-  }
-  return {
-    provider,
-    apiKey: process.env.OPENAI_API_KEY,
-    baseURL: process.env.OPENAI_BASE_URL,
-    model: process.env.OPENAI_MODEL ?? 'gpt-5-nano',
-  };
-}
+// The provider (OpenAI, Kimi or any OpenAI-compatible endpoint) comes from env; see chat-provider.ts.
+type ProviderConfig = ChatProviderConfig;
+const resolveProviderConfig = () => resolveChatProvider();
 
 /**
  * Lazily create AI client (OpenAI-compatible for both providers).
  */
 function createClient(config: ProviderConfig): OpenAI | null {
-  if (!config.apiKey) return null;
+  if (!config.ready || !config.apiKey) return null;
   return new OpenAI({
     apiKey: config.apiKey,
     baseURL: config.baseURL,
@@ -175,7 +139,7 @@ type Turn = { role: 'user' | 'assistant'; content: string };
 export async function POST(req: NextRequest) {
   // 0) Validaciones de entorno
   const config = resolveProviderConfig();
-  if (!config.apiKey) {
+  if (!config.ready) {
     return NextResponse.json(
       { error: localize('apiKeyMissing', DEFAULT_LANGUAGE, { provider: config.provider }) },
       { status: 503 }
@@ -276,21 +240,20 @@ export async function POST(req: NextRequest) {
     const accept = req.headers.get('accept') || '';
     const streamRequested = wantStream === true || accept.includes('text/event-stream');
 
-    if (config.provider === 'kimi') {
-      // 7a) Kimi uses chat.completions (OpenAI-compatible)
+    if (config.api === 'chat-completions') {
+      // 7a) Kimi and other OpenAI-compatible endpoints use chat.completions
       const kimiMessages: OpenAI.ChatCompletionMessageParam[] = [
         { role: 'system', content: direction },
         ...turns,
       ];
 
-      // Disable K2.6 "thinking" for snappier portfolio chat, and stream tokens
-      // so mobile UX can show text as soon as the first chunk arrives.
-      // No temperature: K2.6 fixes it per mode (0.6 without thinking) and rejects any other value with a 400.
+      // Stream tokens so mobile UX can show text as soon as the first chunk arrives.
+      // Provider-specific fields (Kimi turns "thinking" off) come from the provider config.
       const kimiParams = {
         model: config.model,
         messages: kimiMessages,
         max_tokens: config.maxTokens,
-        thinking: { type: 'disabled' as const },
+        ...config.extraParams,
       };
 
       if (streamRequested) {
@@ -435,7 +398,7 @@ export async function POST(req: NextRequest) {
  */
 export async function GET() {
   const config = resolveProviderConfig();
-  if (!config.apiKey) {
+  if (!config.ready) {
     return NextResponse.json(
       { status: 'unhealthy', error: localize('apiKeyMissing', DEFAULT_LANGUAGE, { provider: config.provider }) },
       { status: 503 }

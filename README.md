@@ -44,7 +44,8 @@ Create a `.env.local` with the keys for the features you want live. Everything r
 | Variable | Used by | Notes |
 | --- | --- | --- |
 | `OPENAI_API_KEY` | `/api/chat` | Default chat provider. |
-| `CHAT_PROVIDER` | `/api/chat` | `openai` or `kimi`. Auto-detects `kimi` when a Moonshot key is present. |
+| `CHAT_PROVIDER` | `/api/chat` | `openai`, `kimi` or `compatible`. Without it, `CHAT_BASE_URL` selects `compatible` and a Moonshot key selects `kimi`. |
+| `CHAT_BASE_URL` / `CHAT_MODEL` / `CHAT_API_KEY` | `/api/chat` | Any OpenAI-compatible chat-completions endpoint. `CHAT_MAX_TOKENS` defaults to 900. |
 | `MOONSHOT_API_KEY` / `KIMI_API_KEY` | `/api/chat` | Optional Kimi (Moonshot) provider. `KIMI_BASE_URL` / `KIMI_MODEL` override the defaults. |
 | `NEXT_WEB3FORMS_KEY` | `/api/contact` | Web3Forms access key for the contact form. |
 
@@ -89,7 +90,7 @@ A wheel/swipe-driven sequence that advances one panel at a time and tints the br
 
 ### API routes
 
-- `src/app/api/chat/route.ts` — powers the hero chat terminal. Resolves a provider (OpenAI by default, Kimi/Moonshot when configured) via `CHAT_PROVIDER`.
+- `src/app/api/chat/route.ts` — powers the hero chat terminal. Resolves a provider (OpenAI by default, Kimi/Moonshot or any OpenAI-compatible endpoint when configured) in `src/lib/ai/chat-provider.ts`.
 - `src/app/api/contact/route.ts` — forwards the contact form to Web3Forms.
 
 ---
