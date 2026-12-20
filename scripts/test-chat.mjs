@@ -97,6 +97,7 @@ function routeHarness(provider = 'openai') {
       return { choices: [{ message: { content: 'A grounded reply.' } }] };
     } } };
   }
+  const env = { CHAT_PROVIDER: provider, OPENAI_API_KEY: 'test-only', MOONSHOT_API_KEY: 'test-only' };
   const route = load('src/app/api/chat/route.ts', {
     'next/server': { NextResponse: MockResponse },
     'next/headers': { cookies: async () => ({ get: () => undefined }) },
@@ -105,7 +106,8 @@ function routeHarness(provider = 'openai') {
     '@/lib/desktop/portfolio-content': portfolio,
     '@/lib/language': language,
     '@/lib/profile/direction': direction,
-  }, { process: { env: { CHAT_PROVIDER: provider, OPENAI_API_KEY: 'test-only', MOONSHOT_API_KEY: 'test-only' } } });
+    '@/lib/ai/chat-provider': load('src/lib/ai/chat-provider.ts', {}, { process: { env } }),
+  }, { process: { env } });
   return { route, captured: () => captured };
 }
 function request(body) { return { json: async () => body, headers: new Headers() }; }
