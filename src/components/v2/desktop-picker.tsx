@@ -4,7 +4,7 @@ import { useCopy } from "@/components/use-copy";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal, preload } from "react-dom";
 import Link from "next/link";
-import { Folder, Globe, MoreHorizontal, Moon, Sparkles, Terminal, Mail, Github } from "lucide-react";
+import { Folder, House, Globe, MoreHorizontal, Moon, Sparkles, Terminal, Mail, Github } from "lucide-react";
 import { useLanguage, type Language } from "@/components/lang-context";
 import { LanguageToggle } from "@/components/language-switcher";
 import { DesktopStoreProvider, useDesktopStore } from "@/lib/desktop/desktop-store";
@@ -150,7 +150,7 @@ function MacDesktop({ macMobile = false, mobileView, onMobileViewChange }: { mac
           contact: "Contacto",
           view: "Vista",
           terminal: "Terminal",
-          folders: "Carpetas",
+          folders: "Inicio",
           more: "Más",
           settings: "Ajustes",
           language: copyText("Idioma"),
@@ -162,7 +162,7 @@ function MacDesktop({ macMobile = false, mobileView, onMobileViewChange }: { mac
             contact: "Contact",
             view: "View",
             terminal: "Terminal",
-            folders: "Folders",
+            folders: "Home",
             more: "More",
             settings: "Settings",
             language: copyText("Language"),
@@ -185,6 +185,8 @@ function MacDesktop({ macMobile = false, mobileView, onMobileViewChange }: { mac
         <>
           <MacProjects
             desktopFoldersInteractive={mobileView !== "assistant"}
+            onAskAssistant={() => { store.closeProjects(); store.closeMail(); store.openTerminal(); onMobileViewChange?.("assistant"); }}
+            onContact={() => store.openMail()}
             open={store.projectsOpen}
             onOpen={() => store.openProjects()}
             onClose={store.closeProjects}
@@ -205,7 +207,7 @@ function MacDesktop({ macMobile = false, mobileView, onMobileViewChange }: { mac
                 data-launcher={view === "assistant" ? "terminal" : "projects"}
                 aria-label={view === "assistant" ? copy.terminal : copy.folders}
                 title={view === "assistant" ? copy.terminal : copy.folders}
-                aria-pressed={(mobileView ?? "assistant") === view}
+                aria-pressed={(mobileView ?? "folders") === view}
                 onClick={() => {
                   (document.activeElement as HTMLElement | null)?.blur();
                   store.closeProjects();
@@ -214,7 +216,7 @@ function MacDesktop({ macMobile = false, mobileView, onMobileViewChange }: { mac
                   onMobileViewChange?.(view);
                 }}
               >
-                {view === "assistant" ? <Terminal size={22} aria-hidden="true" /> : <Folder size={22} aria-hidden="true" />}
+                {view === "assistant" ? <Terminal size={22} aria-hidden="true" /> : <House size={22} aria-hidden="true" />}
               </button>
             ))}
           </div>

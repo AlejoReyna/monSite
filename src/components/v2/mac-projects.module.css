@@ -204,48 +204,9 @@
   .traffic button::before { content: ""; position: absolute; inset: -15px -7px; }
   .traffic svg { opacity: 1; }
   .navigation button { width: 36px; height: 44px; }
-  .desktopFolders {
-    pointer-events: auto;
-    display: grid;
-    top: 28px;
-    left: 16px;
-    right: 16px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    gap: 12px;
-    padding: 8px;
-    overflow: auto;
-  }
-  .desktopFolders .folderArt, .desktopFolders .appArt, .desktopFolders .documentArt { width: 76px; height: 62px; }
-  .desktopFolders .documentPage { --fold: 13px; width: 48px; height: 62px; padding-bottom: 7px; font-size: 11px; }
-  .desktopFolders .appArt img { width: 58px; height: 58px; border-radius: 13px; }
-  .desktopFolders .transparentArt { height: 75px; }
-  .desktopFolders .transparentArt img { width: 75px; height: 75px; border-radius: 0; }
-  /* Minimal cards: a quiet surface and a hairline edge around each project; the icon and name stay as they were. */
-  .desktopFolders .folderButton { justify-content: center; min-height: 124px; padding: 10px; border-color: #ffffff14; border-radius: 16px; background: #ffffff08; }
-  .desktopFolders .folderButton:hover, .desktopFolders .folderButton:active { background: #ffffff10; }
-  /* The label clips its overflow, so without flex-shrink: 0 a short screen squeezes it and cuts its descenders. */
-  .desktopFolders .folderButton strong { flex-shrink: 0; font-size: 14px; margin-top: 10px; text-shadow: none; }
-  /* The terminal fades out first; cards then arrive in reading order. Both
-     layers stay mounted, so reversing mid-transition is handled by CSS. */
-  .desktopFolders .folderButton {
-    opacity: 1;
-    translate: 0 0;
-    visibility: visible;
-    transition: opacity 280ms ease, translate 280ms ease, visibility 0s linear;
-    transition-delay: calc(220ms + var(--mobile-card-index, 0) * 55ms);
-  }
-  .desktopFolders[inert] { pointer-events: none; }
-  .desktopFolders[inert] .folderButton {
-    opacity: 0;
-    translate: 0 6px;
-    visibility: hidden;
-    transition-duration: 180ms, 180ms, 0s;
-    transition-delay: 0s, 0s, 180ms;
-  }
+  /* The phone gets its own home screen (.mobileHome below); the draggable desktop icons stay for lg+. */
+  .desktopFolders { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .desktopFolders, .desktopFolders .folderButton, .desktopFolders[data-animate] .folderButton { transition: none; } }
-:global(html.mac-reduced-motion) .desktopFolders .folderButton { transition: none; }
 /* Desktop folders, one tint each (top of the back, middle and bottom of the front), as in the canvas. */
 a.folderButton { text-decoration: none; }
 .folderArt[data-tint] .folderBack { background: linear-gradient(var(--fold-light), var(--fold-mid) 62%, var(--fold-dark)); }
@@ -259,3 +220,47 @@ a.folderButton { text-decoration: none; }
 /* AWS Cloud Practitioner has no badge image in the repo, so it is drawn as a plain tile. */
 .cloudBadgeArt { display: grid; place-content: center; gap: 0; width: 56px; height: 56px; border-radius: 12px; background: #232f3e; color: #fff; font: 800 15px/1 -apple-system, BlinkMacSystemFont, sans-serif; text-align: center; }
 .cloudBadgeArt small { color: #ff9900; font-size: 10px; font-weight: 700; }
+
+/* Phone home screen, as in the canvas: intro card, apps four to a row, assistant bar. Hidden at lg+. */
+.mobileHome { display: none; }
+@media (max-width: 1023px) {
+  .mobileHome {
+    pointer-events: auto;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 6px max(16px, env(safe-area-inset-right, 0px)) 104px max(16px, env(safe-area-inset-left, 0px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+    transition: opacity 280ms ease 200ms, translate 280ms ease 200ms, visibility 0s linear;
+  }
+  .mobileHome[inert] { pointer-events: none; opacity: 0; translate: 0 8px; visibility: hidden; transition: opacity 180ms ease, translate 180ms ease, visibility 0s linear 180ms; }
+  .homeCard { padding: 18px 18px 16px; border: 1px solid #ffffff1a; border-radius: 22px; background: #14161ccc; box-shadow: inset 0 1px #ffffff14, 0 12px 40px #0006; backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); }
+  .homeCommand { margin: 0 0 8px; color: #ffffff8c; font: 500 13px/1.3 Menlo, Monaco, "SF Mono", Consolas, monospace; }
+  .homeCommand span { color: #ff8a7a; }
+  .homeCard h2 { margin: 0; color: #fff; font: 800 30px/1.05 var(--font-geist-mono), "Geist Mono", Menlo, monospace; letter-spacing: -.02em; }
+  .homeTagline { margin: 8px 0 16px; color: #ffffffb8; font-size: 15px; line-height: 1.35; }
+  .homeTagline span { color: #ff8a7a; }
+  .homeActions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .homePrimary, .homeSecondary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 12px; border-radius: 12px; font: 600 14px/1 -apple-system, BlinkMacSystemFont, sans-serif; text-decoration: none; cursor: pointer; }
+  .homePrimary { border: 0; background: #ff8a7a; color: #1a0f0d; }
+  .homeSecondary { border: 1px solid #ffffff2e; background: #ffffff12; color: #fff; }
+  .homeGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 8px; }
+  .homeApp { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; padding: 0; border: 0; background: none; color: #fff; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .homeApp .folderArt, .homeApp .appArt { width: 60px; height: 60px; }
+  .homeApp .appArt img { width: 60px; height: 60px; border-radius: 14px; }
+  .homeApp .transparentArt img { width: 60px; height: 60px; border-radius: 0; }
+  .homeApp .cloudBadgeArt { width: 60px; height: 60px; border-radius: 14px; }
+  .homeApp > span:last-child { max-width: 100%; overflow: hidden; color: #ffffffe6; font: 500 11.5px/1.2 -apple-system, BlinkMacSystemFont, sans-serif; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 3px #0009; }
+  .homeApp:active .appArt, .homeApp:active .folderArt { scale: .94; }
+  .homeAsk { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; margin-top: auto; padding: 0 16px; border: 1px solid #ffffff1f; border-radius: 999px; background: #14161ccc; box-shadow: inset 0 1px #ffffff12; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #ffffffa6; font: 400 15px/1 -apple-system, BlinkMacSystemFont, sans-serif; text-align: left; cursor: text; }
+  .homeAsk > span:nth-child(2) { flex: 1; }
+  .homePrompt { color: #ff8a7a; font: 700 15px/1 Menlo, monospace; }
+}
+@media (prefers-reduced-motion: reduce) { .mobileHome, .mobileHome[inert] { transition: none; } }
+:global(html.mac-reduced-motion) .mobileHome, :global(html.mac-reduced-motion) .mobileHome[inert] { transition: none; }
