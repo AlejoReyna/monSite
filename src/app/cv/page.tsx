@@ -6,12 +6,12 @@ import {
   CV_CERTIFICATIONS,
   CV_COPY,
   CV_EDUCATION,
-  CV_EXPERIENCE,
-  CV_EXTRACURRICULAR,
   CV_LINKS,
   CV_PDF,
-  CV_PROJECTS,
+  CV_SECTIONS,
   CV_SKILLS,
+  CV_SUMMARY,
+  type CvEntry,
 } from "@/lib/cv/content";
 import styles from "./cv.module.css";
 
@@ -29,15 +29,19 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CvPage() {
   const language = await getRequestLanguage();
   const copy = CV_COPY[language];
-  const entries = (list: typeof CV_EXPERIENCE) => list.map(entry => (
-    <article className={styles.entry} key={entry.org}>
+  const entry = (item: CvEntry) => (
+    <article className={styles.entry} key={item.org}>
       <header className={styles.entryHead}>
-        <h3><span className={styles.org}>{entry.org}</span> · {entry.title[language]}</h3>
-        <p className={styles.meta}>{[entry.place[language], entry.dates[language]].filter(Boolean).join(" · ")}</p>
+        <h3>
+          {item.href
+            ? <a className={styles.org} href={item.href} target="_blank" rel="noopener noreferrer">{item.org}</a>
+            : <span className={styles.org}>{item.org}</span>} · {item.title[language]}
+        </h3>
+        <p className={styles.meta}>{[item.place?.[language], item.dates?.[language]].filter(Boolean).join(" · ")}</p>
       </header>
-      <ul>{entry.bullets.map(bullet => <li key={bullet.en}>{bullet[language]}</li>)}</ul>
+      <ul>{item.bullets.map(bullet => <li key={bullet.en}>{bullet[language]}</li>)}</ul>
     </article>
-  ));
+  );
 
   return (
     <div className={styles.page}>
@@ -59,15 +63,17 @@ export default async function CvPage() {
           </p>
         </header>
 
-        <section aria-labelledby="cv-experience">
-          <h2 id="cv-experience">{copy.experience}</h2>
-          {entries(CV_EXPERIENCE)}
+        <section aria-labelledby="cv-summary">
+          <h2 id="cv-summary">{copy.summary}</h2>
+          <p className={styles.summary}>{CV_SUMMARY[language]}</p>
         </section>
 
-        <section aria-labelledby="cv-projects">
-          <h2 id="cv-projects">{copy.projects}</h2>
-          {entries(CV_PROJECTS)}
-        </section>
+        {CV_SECTIONS.map(section => (
+          <section aria-labelledby={`cv-${section.id}`} key={section.id}>
+            <h2 id={`cv-${section.id}`}>{section.heading[language]}</h2>
+            {section.entries.map(entry)}
+          </section>
+        ))}
 
         <section aria-labelledby="cv-skills">
           <h2 id="cv-skills">{copy.skills}</h2>
@@ -81,21 +87,16 @@ export default async function CvPage() {
             <h2 id="cv-education">{copy.education}</h2>
             <p className={styles.strong}>{CV_EDUCATION.school}</p>
             <p>{CV_EDUCATION.program[language]}</p>
-            <p className={styles.meta}>{CV_EDUCATION.place[language]}</p>
+            <p className={styles.meta}>{CV_EDUCATION.place[language]} · {CV_EDUCATION.graduation[language]}</p>
           </section>
           <section aria-labelledby="cv-certifications">
             <h2 id="cv-certifications">{copy.certifications}</h2>
             <ul className={styles.plain}>
-              {CV_CERTIFICATIONS.map(cert => <li key={cert.name}><span className={styles.strong}>{cert.name}</span>{cert.note[language] && <span className={styles.meta}> · {cert.note[language]}</span>}</li>)}
+              {CV_CERTIFICATIONS.map(cert => <li key={cert.name}><a className={styles.strong} href={cert.href} target="_blank" rel="noopener noreferrer">{cert.name}</a>{cert.note[language] && <span className={styles.meta}> · {cert.note[language]}</span>}</li>)}
             </ul>
           </section>
         </div>
 
-        <section aria-labelledby="cv-extracurricular">
-          <h2 id="cv-extracurricular">{copy.extracurricular}</h2>
-          <p><span className={styles.strong}>{CV_EXTRACURRICULAR.title[language]}</span><span className={styles.meta}> · {CV_EXTRACURRICULAR.dates}</span></p>
-          <p>{CV_EXTRACURRICULAR.text[language]}</p>
-        </section>
       </div>
     </div>
   );
