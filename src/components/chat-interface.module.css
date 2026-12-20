@@ -3,7 +3,7 @@
   --term-bg: #151515;
   --term-text: #ffffff;
   --term-muted: #a1a1aa;
-  --term-accent: #ffffff;
+  --term-accent: #ff8a7a;
   --term-highlight: #b4b4ba;
   --term-line: #5a5c55;
   --term-font: Menlo, Monaco, Consolas, "Liberation Mono", monospace;
@@ -112,32 +112,46 @@
 .commandLine > span:last-child { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
 .prompt { display: inline-flex; gap: 1ch; flex-shrink: 0; color: var(--term-accent); font-weight: 600; user-select: none; }
 .directory { color: var(--term-text); }
-.welcomeBody { width: fit-content; max-width: 100%; margin: .5em auto 1.3em; text-align: center; }
+/* The intro reads as a shell session: `$ whoami`, then who Alexis is and what to do next. */
+.welcomeBody { width: 100%; max-width: 62ch; margin: .5em 0 1.3em; text-align: left; }
+.whoamiLine { display: flex; align-items: baseline; gap: 1ch; margin: 0 0 .9em; color: var(--term-muted); }
+.whoamiPrompt { color: var(--term-accent); font-weight: 600; user-select: none; }
 .welcomeTitle {
-  margin: 0 0 .35em;
+  margin: 0 0 .2em;
   color: var(--term-text);
-  font-family: var(--font-press-start, "Courier New"), monospace;
-  font-size: clamp(18px, min(5.6cqi, 7cqb), 34px);
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: -.055em;
+  font-family: var(--font-geist-mono), Menlo, Monaco, monospace;
+  font-size: clamp(28px, min(8cqi, 10cqb), 54px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.03em;
 }
-.welcomePunctuation { color: var(--term-highlight); }
+.welcomeTagline {
+  margin: 0 0 1em;
+  color: var(--term-text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  font-size: clamp(16px, min(4cqi, 5cqb), 26px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: normal;
+  text-wrap: balance;
+}
+.taglineAccent { color: var(--term-accent); }
+.welcomeTitle[data-revealed="false"], .welcomeTagline[data-revealed="false"] { visibility: hidden; opacity: 0; }
+.welcomeTitle[data-revealed="true"], .welcomeTagline[data-revealed="true"] { transition: opacity var(--terminal-intro-fade, 220ms) ease-out; }
+.root[data-intro-reduced="true"] .welcomeTitle, .root[data-intro-reduced="true"] .welcomeTagline { transition: none; }
 .typingText { display: inline-grid; max-width: 100%; vertical-align: top; }
 .typingReserve, .typingVisible { grid-area: 1 / 1; min-width: 0; }
 .typingReserve { visibility: hidden; }
-.welcomeTitle .typingVisible { text-align: left; }
-.welcomeSubtitle[data-revealed="false"] { visibility: hidden; }
-.welcomeSubtitle .typingText { display: grid; }
 .introControls { opacity: 0; visibility: hidden; }
 .introControls[data-revealed="true"] { opacity: 1; visibility: visible; transition: opacity var(--terminal-intro-fade, 220ms) ease-out; }
 .root[data-intro-reduced="true"] .introControls { transition: none; }
-.workspace .welcomeSubtitle { padding-bottom: .55em; border-bottom: 1px solid var(--term-line); white-space: normal; text-wrap: balance; }
-.welcomeSubtitle em { color: var(--term-highlight); font-style: italic; }
-.socialLinks { display: flex; justify-content: center; gap: 12px; margin-top: .55em; }
-.socialLinks a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 4px; color: var(--term-text); }
-.socialLinks a:hover { color: var(--term-highlight); background: #ffffff08; }
-.socialLinks svg { width: 1.35em; height: 1.35em; }
+.introActions { display: flex; flex-wrap: wrap; gap: 10px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+.introActions a, .introActions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1; text-decoration: none; cursor: pointer; }
+.introActions .ctaPrimary { border: 0; background: var(--term-accent); color: #1a0f12; font-weight: 700; }
+.introActions .ctaPrimary:hover { background: #ffa092; }
+.introActions .ctaSecondary, .introActions .ctaIcon { border: 1px solid #4a4556; background: transparent; color: var(--term-text); }
+.introActions .ctaSecondary:hover, .introActions .ctaIcon:hover { border-color: #6a6476; background: #ffffff0a; }
+.introActions .ctaIcon { width: 40px; padding: 0; }
 .muted { color: var(--term-muted); }
 .menu { min-width: 0; margin: 1em 0 0; padding: .3em .55em .45em; }
 .menuOptions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75em; padding: .6em .2em; }
@@ -219,7 +233,8 @@
   .welcomeBody, .localOutput { margin-left: 1ch; }
 }
 @media (max-width: 767px), (pointer: coarse) {
-  .socialLinks a { width: 44px; height: 44px; }
+  .introActions a, .introActions button { min-height: 44px; }
+  .introActions .ctaIcon { width: 44px; }
   .titlebar { min-height: 40px; }
   .windowControls { gap: 12px; }
   .windowControls button { position: relative; }
@@ -247,8 +262,9 @@
 .compact .workspace { --terminal-size: clamp(11px, min(calc(9px + .9cqi), calc(8px + 1.8cqb)), 14px); line-height: 1.45; }
 .compact .scrollback { padding: 8px 12px; scroll-padding-block: 8px; }
 .compact .welcome { margin: 0; }
-.compact .welcomeBody { margin: .6em auto 1em; }
-.compact .welcomeTitle { font-size: clamp(16px, min(5.6cqi, 7cqb), 28px); }
+.compact .welcomeBody { margin: .6em 0 1em; }
+.compact .welcomeTitle { font-size: clamp(24px, min(8cqi, 9cqb), 36px); }
+.compact .welcomeTagline { font-size: clamp(15px, min(4.4cqi, 5cqb), 20px); }
 .compact .menu { margin-top: .5em; }
 .compact .menu button { grid-template-columns: 1ch minmax(0, 1fr); min-height: 60px; padding: .6em .4em; font-size: inherit; line-height: 1.3; overflow-wrap: anywhere; }
 .compact .localOutput { margin-left: 0; }

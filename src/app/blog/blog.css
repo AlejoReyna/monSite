@@ -2337,7 +2337,7 @@
 .ab-hero__title {
   margin: 0 0 1.5rem;
   padding-right: 0.45em; /* keeps the last letter's extrusion on-canvas */
-  font-family: var(--font-press-start), "Courier New", ui-monospace, monospace;
+  font-family: Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   font-size: clamp(1.65rem, 4.4vw, 3rem);
   font-weight: 400;
   line-height: 1;

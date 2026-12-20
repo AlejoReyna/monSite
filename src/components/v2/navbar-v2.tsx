@@ -765,10 +765,10 @@ export default function NavbarV2() {
           border-color: rgba(139, 115, 85, 0.5) !important;
         }
 
-        /* Panel de contacto pixel: fuente Press Start 2P y botón cuadrado NES */
+        /* Panel de contacto: fuente Menlo y botón cuadrado NES */
         body.is-pixel-panel-active .nav-v2-shell,
         body.is-pixel-panel-active .nav-v2-shell * {
-          font-family: var(--font-press-start), "Courier New", ui-monospace, monospace !important;
+          font-family: Menlo, Monaco, Consolas, "Liberation Mono", monospace !important;
           letter-spacing: 0.02em !important;
         }
 

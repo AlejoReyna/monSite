@@ -18,7 +18,7 @@ const introModule = load('src/lib/terminal/intro.ts');
 const { TERMINAL_COPY } = load('src/lib/terminal/copy.ts');
 const copyFor = language => {
   const copy = TERMINAL_COPY[language];
-  return { heading: copy.welcomeHeading, prefix: copy.welcomePrefix, portfolio: copy.welcomePortfolio, invitation: copy.assistantInvitation };
+  return { command: copy.whoamiCommand, invitation: copy.assistantInvitation };
 };
 
 test('every frame is a contiguous prefix, and each stage waits for the previous stage', () => {
@@ -27,14 +27,14 @@ test('every frame is a contiguous prefix, and each stage waits for the previous 
     const intro = introModule.createTerminalIntro(copy);
     for (let elapsed = 0; elapsed <= intro.duration + 50; elapsed += 13) {
       const frame = introModule.terminalIntroFrame(intro, elapsed);
-      assert.ok(`${copy.heading}!`.startsWith(frame.heading));
-      assert.ok(`${copy.prefix} ${copy.portfolio}`.startsWith(frame.prefix + frame.portfolio));
+      assert.ok(copy.command.startsWith(frame.command));
       assert.ok(copy.invitation.startsWith(frame.invitation));
-      if (frame.subtitleVisible) assert.equal(frame.heading, `${copy.heading}!`);
-      if (frame.controlsVisible) assert.equal(frame.prefix + frame.portfolio, `${copy.prefix} ${copy.portfolio}`);
+      if (frame.nameVisible) assert.equal(frame.command, copy.command);
+      if (frame.taglineVisible) assert.ok(frame.nameVisible);
+      if (frame.controlsVisible) assert.ok(frame.taglineVisible);
       if (frame.invitation) {
         assert.ok(frame.controlsVisible);
-        assert.ok(elapsed > intro.controlsStart + 2 * introModule.INTRO_BUTTON_STAGGER_MS + introModule.INTRO_FADE_MS);
+        assert.ok(elapsed > intro.controlsStart + (introModule.INTRO_ACTION_COUNT - 1) * introModule.INTRO_BUTTON_STAGGER_MS + introModule.INTRO_FADE_MS);
       }
     }
   }
@@ -113,13 +113,14 @@ test('clear and language changes cancel the old sequence and start with no visib
   h.render();
   assert.equal(h.advance(6000).invitation, copyFor('es').invitation);
   const reset = h.render({ key: 'es-1' });
-  assert.equal(reset.heading, '');
+  assert.equal(reset.command, '');
+  assert.equal(reset.nameVisible, false);
   assert.equal(reset.invitation, '');
   assert.equal(reset.controlsVisible, false);
-  assert.equal(h.advance(960).heading, 'Bi');
+  assert.equal(h.advance(760).command, 'wh');
   const translated = h.render({ key: 'en-1', copy: copyFor('en') });
-  assert.equal(translated.heading, '');
-  assert.equal(h.advance(6000).heading, 'Welcome!');
+  assert.equal(translated.command, '');
+  assert.equal(h.advance(6000).command, 'whoami');
   h.dispose();
 });
 
@@ -128,11 +129,11 @@ test('hiding cancels the clock; restoring restarts it and cleanup leaves no time
   h.render();
   h.advance(1000);
   const hidden = h.render({ visible: false });
-  assert.equal(hidden.heading, '');
+  assert.equal(hidden.command, '');
   assert.equal(h.timers.size, 0);
   assert.equal(h.observers.size, 0);
-  assert.equal(h.render({ visible: true }).heading, '');
-  assert.equal(h.advance(960).heading, 'Bi');
+  assert.equal(h.render({ visible: true }).command, '');
+  assert.equal(h.advance(760).command, 'wh');
   h.dispose();
   assert.equal(h.timers.size, 0);
   assert.equal(h.observers.size, 0);
@@ -142,8 +143,9 @@ test('reduced motion completes every stage immediately and stops the timer', () 
   const h = harness();
   h.render();
   const frame = h.reduce();
-  assert.equal(frame.heading, 'Bienvenido!');
-  assert.equal(frame.portfolio, copyFor('es').portfolio);
+  assert.equal(frame.command, 'whoami');
+  assert.equal(frame.nameVisible, true);
+  assert.equal(frame.taglineVisible, true);
   assert.equal(frame.invitation, copyFor('es').invitation);
   assert.equal(frame.controlsVisible, true);
   assert.equal(h.timers.size, 0);

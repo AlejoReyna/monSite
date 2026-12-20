@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { createTerminalIntro, terminalIntroFrame, type TerminalIntroCopy } from "@/lib/terminal/intro";
 
 export function useTerminalIntro(copy: TerminalIntroCopy, visible: boolean, resetKey: string) {
-  const { heading, prefix, portfolio, invitation } = copy;
-  const intro = useMemo(() => createTerminalIntro({ heading, prefix, portfolio, invitation }), [heading, prefix, portfolio, invitation]);
+  const { command, invitation } = copy;
+  const intro = useMemo(() => createTerminalIntro({ command, invitation }), [command, invitation]);
   const initial = { intro, visible, resetKey, elapsed: 0, reduced: false };
   const [playback, setPlayback] = useState(initial);
   // Reset before painting when reopening, changing languages or using /clear.
