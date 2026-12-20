@@ -27,7 +27,7 @@ export type DesktopIconCommand =
   | { type: "reset" };
 export type IconLayoutContext = { items: DesktopIconMeta[]; bounds: IconBounds | null };
 
-export const ICON_LAYOUT_STORAGE_KEY = "mac_desktop_icons_v1";
+export const ICON_LAYOUT_STORAGE_KEY = "mac_desktop_icons_v2";
 export const DEFAULT_ICON_LAYOUT: DesktopIconLayout = { sortBy: "none", order: "default", positions: null };
 /** Same geometry as the original two-column grid: 124px columns, 14px/8px gaps, 15px from the top and 22px from the right. */
 export const ICON_GRID = { width: 124, height: 88, gapX: 8, gapY: 14, top: 15, right: 22, columns: 2 } as const;
