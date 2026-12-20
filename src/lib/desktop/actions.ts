@@ -45,7 +45,7 @@ export const ASSISTANT_TOOLS = [
         properties: {
           projectId: {
             type: "string",
-            description: "Project id or title (inverater, plebes, cafeteria, wedding, wedding-cindy, nonamedbot, monetta)",
+            description: "Project id or title (inverater, plebes, cafeteria, wedding, wedding-cindy, nonamedbot, monetta, aipenguins, clabe402, cards402)",
           },
         },
         required: ["projectId"],
