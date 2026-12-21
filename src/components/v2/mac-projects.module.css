@@ -208,9 +208,6 @@
   .desktopFolders { display: none; }
 }
 a.folderButton { text-decoration: none; }
-/* AWS Cloud Practitioner has no badge image in the repo, so it is drawn as a plain tile. */
-.cloudBadgeArt { display: grid; place-content: center; gap: 0; width: 56px; height: 56px; border-radius: 12px; background: #232f3e; color: #fff; font: 800 15px/1 -apple-system, BlinkMacSystemFont, sans-serif; text-align: center; }
-.cloudBadgeArt small { color: #ff9900; font-size: 10px; font-weight: 700; }
 
 /* Phone home screen, as in the canvas: intro card, apps four to a row, assistant bar. Hidden at lg+. */
 .mobileHome { display: none; }
@@ -246,7 +243,6 @@ a.folderButton { text-decoration: none; }
   .homeApp .folderArt, .homeApp .appArt { width: 60px; height: 60px; }
   .homeApp .appArt img { width: 60px; height: 60px; border-radius: 14px; }
   .homeApp .transparentArt img { width: 60px; height: 60px; border-radius: 0; }
-  .homeApp .cloudBadgeArt { width: 60px; height: 60px; border-radius: 14px; }
   .homeApp > span:last-child { max-width: 100%; overflow: hidden; color: #ffffffe6; font: 500 11.5px/1.2 -apple-system, BlinkMacSystemFont, sans-serif; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 3px #0009; }
   .homeApp:active .appArt, .homeApp:active .folderArt { scale: .94; }
   .homeAsk { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; margin-top: auto; padding: 0 16px; border: 1px solid #ffffff1f; border-radius: 999px; background: #14161ccc; box-shadow: inset 0 1px #ffffff12; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #ffffffa6; font: 400 15px/1 -apple-system, BlinkMacSystemFont, sans-serif; text-align: left; cursor: text; }

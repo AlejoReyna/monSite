@@ -54,15 +54,10 @@ const AWS_BADGE = {
   label: "AWS Certified AI Practitioner",
   title: "AWS AI",
 };
-const AWS_CLOUD_BADGE = {
-  href: "https://www.credly.com/badges/40beddae-6b84-42af-a691-3e76dde659b4/public_url",
-  label: "AWS Certified Cloud Practitioner",
-  title: "AWS Cloud",
-};
 /* The phone home screen (below lg): the intro card, then these apps four to a row, then the assistant bar. */
 const HOME_APPS = ["aipenguins", "clabe402", "cards402", "cafeteria", "inverater", "plebes", "nonamedbot", "monetta", "wedding", "wedding-cindy", "gameboy", "aws-ai"];
 /* Desktop and Finder show every project as its own app icon, in this order, then the CV. */
-const DESKTOP_ITEMS = [...projects.map(item => item.id), "monetta", "gameboy", "aws-ai", "aws-cloud"];
+const DESKTOP_ITEMS = [...projects.map(item => item.id), "monetta", "gameboy", "aws-ai"];
 // Exported from the Word CV; the browser's own PDF viewer opens it in a new tab.
 const CV = {
   id: "cv",
@@ -213,15 +208,14 @@ export default function MacProjects({
   const monettaArt = <span className={styles.appArt} aria-hidden="true"><Image src={MONETTA.icon} alt="" width={96} height={96} unoptimized loading="eager" /></span>;
   const gameBoyArt = brandArt(GAMEBOY.id, GAMEBOY.icon);
   const awsArt = <span className={`${styles.appArt} ${styles.badgeArt}`} aria-hidden="true"><Image src={AWS_BADGE.icon} alt="" width={96} height={96} unoptimized loading="eager" /></span>;
-  const awsCloudArt = <span className={`${styles.appArt} ${styles.cloudBadgeArt}`} aria-hidden="true"><span>AWS</span><small>Cloud</small></span>;
   // A blank page with a folded corner, like the generic PDF icon in macOS.
   const cvArt = <span className={styles.documentArt} aria-hidden="true"><span className={styles.documentPage}>PDF</span></span>;
-  const itemTitle = (id: string) => projects.find(entry => entry.id === id)?.title ?? (id === MONETTA.id ? MONETTA.title : id === GAMEBOY.id ? GAMEBOY.title : id === "aws-ai" ? AWS_BADGE.title : id === "aws-cloud" ? AWS_CLOUD_BADGE.title : id);
-  const itemArt = (id: string) => projects.some(entry => entry.id === id) ? projectArt(id) : id === MONETTA.id ? monettaArt : id === GAMEBOY.id ? gameBoyArt : id === "aws-ai" ? awsArt : awsCloudArt;
+  const itemTitle = (id: string) => projects.find(entry => entry.id === id)?.title ?? (id === MONETTA.id ? MONETTA.title : id === GAMEBOY.id ? GAMEBOY.title : id === "aws-ai" ? AWS_BADGE.title : id);
+  const itemArt = (id: string) => projects.some(entry => entry.id === id) ? projectArt(id) : id === MONETTA.id ? monettaArt : id === GAMEBOY.id ? gameBoyArt : awsArt;
   // Order here is the default desktop arrangement, filled row by row in two columns (more columns when they don't fit).
   const desktopIcons: DesktopIconItem[] = [
-    ...DESKTOP_ITEMS.map((id): DesktopIconItem => id === "aws-ai" || id === "aws-cloud"
-      ? { id, title: itemTitle(id), kind: "web", ariaLabel: id === "aws-ai" ? AWS_BADGE.label : AWS_CLOUD_BADGE.label, href: id === "aws-ai" ? AWS_BADGE.href : AWS_CLOUD_BADGE.href, art: itemArt(id) }
+    ...DESKTOP_ITEMS.map((id): DesktopIconItem => id === "aws-ai"
+      ? { id, title: itemTitle(id), kind: "web", ariaLabel: AWS_BADGE.label, href: AWS_BADGE.href, art: itemArt(id) }
       : { id, title: itemTitle(id), kind: "application", ariaLabel: `${copy.open}: ${itemTitle(id)}`, art: itemArt(id), onOpen: button => openItem(id, button) }),
     { id: CV.id, title: CV.title, kind: "pdf", ariaLabel: copy.cv, href: CV.href, art: cvArt },
   ];
@@ -232,7 +226,6 @@ export default function MacProjects({
     if (id === MONETTA.id) return launcher(MONETTA.id, MONETTA.title, monettaArt);
     if (id === GAMEBOY.id) return launcher(GAMEBOY.id, GAMEBOY.title, gameBoyArt);
     if (id === "aws-ai") return linkLauncher(id, AWS_BADGE.title, AWS_BADGE.label, AWS_BADGE.href, awsArt);
-    if (id === "aws-cloud") return linkLauncher(id, AWS_CLOUD_BADGE.title, AWS_CLOUD_BADGE.label, AWS_CLOUD_BADGE.href, awsCloudArt);
     return null;
   };
   const intro = TERMINAL_COPY[language];
