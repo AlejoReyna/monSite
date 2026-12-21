@@ -64,6 +64,8 @@ const AWS_CLOUD_BADGE = {
 const HOME_APPS = ["aipenguins", "clabe402", "cards402", "cafeteria", "inverater", "plebes", "nonamedbot", "monetta", "wedding", "wedding-cindy", "gameboy", "aws-ai"];
 /* Desktop and Finder show every project as its own app icon, in this order, then the CV. */
 const DESKTOP_ITEMS = [...projects.map(item => item.id), "monetta", "gameboy", "aws-ai", "aws-cloud"];
+/* The desktop's two columns, read row by row: these come first, then the rest under Game Boy and AWS AI, then the CV. */
+const DESKTOP_ORDER = ["plebes", "cafeteria", "wedding-cindy", "nonamedbot", "clabe402", "cards402", "gameboy", "aws-ai", "inverater", "wedding", "aipenguins", "monetta", "aws-cloud"];
 // Exported from the Word CV; the browser's own PDF viewer opens it in a new tab.
 const CV = {
   id: "cv",
@@ -221,7 +223,7 @@ export default function MacProjects({
   const itemArt = (id: string) => projects.some(entry => entry.id === id) ? projectArt(id) : id === MONETTA.id ? monettaArt : id === GAMEBOY.id ? gameBoyArt : id === "aws-ai" ? awsArt : awsCloudArt;
   // Order here is the default desktop arrangement, filled row by row in two columns (more columns when they don't fit).
   const desktopIcons: DesktopIconItem[] = [
-    ...DESKTOP_ITEMS.map((id): DesktopIconItem => id === "aws-ai" || id === "aws-cloud"
+    ...DESKTOP_ORDER.map((id): DesktopIconItem => id === "aws-ai" || id === "aws-cloud"
       ? { id, title: itemTitle(id), kind: "web", ariaLabel: id === "aws-ai" ? AWS_BADGE.label : AWS_CLOUD_BADGE.label, href: id === "aws-ai" ? AWS_BADGE.href : AWS_CLOUD_BADGE.href, art: itemArt(id) }
       : { id, title: itemTitle(id), kind: "application", ariaLabel: `${copy.open}: ${itemTitle(id)}`, art: itemArt(id), onOpen: button => openItem(id, button) }),
     { id: CV.id, title: CV.title, kind: "pdf", ariaLabel: copy.cv, href: CV.href, art: cvArt },

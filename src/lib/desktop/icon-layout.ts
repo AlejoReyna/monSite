@@ -27,7 +27,7 @@ export type DesktopIconCommand =
   | { type: "reset" };
 export type IconLayoutContext = { items: DesktopIconMeta[]; bounds: IconBounds | null };
 
-export const ICON_LAYOUT_STORAGE_KEY = "mac_desktop_icons_v3";
+export const ICON_LAYOUT_STORAGE_KEY = "mac_desktop_icons_v4";
 export const DEFAULT_ICON_LAYOUT: DesktopIconLayout = { sortBy: "none", order: "default", positions: null };
 /** Same geometry as the original two-column grid: 124px columns, 14px/8px gaps, 15px from the top and 22px from the right. */
 export const ICON_GRID = { width: 124, height: 88, gapX: 8, gapY: 14, top: 15, right: 22, columns: 2 } as const;
@@ -73,8 +73,18 @@ const distance = (a: IconPoint, b: IconPoint) => (a.right - b.right) ** 2 + (a.t
 const overlap = (a: IconPoint, b: IconPoint) =>
   Math.max(0, ICON_GRID.width - Math.abs(a.right - b.right)) * Math.max(0, ICON_GRID.height - Math.abs(a.top - b.top)) / (ICON_GRID.width * ICON_GRID.height);
 
-/** Tidy block anchored top-right: at least two columns, filled row by row, left to right. */
+/** Rows may close up to this pitch (icon art and label still clear each other) before a third column opens. */
+const MIN_PITCH_Y = 80;
+/** Tidy block anchored top-right: two columns, filled row by row, left to right. When the rows don't
+    fit at the normal spacing they close up, down to MIN_PITCH_Y; only a shorter desktop opens more columns. */
 export function arrangeIconGrid(items: DesktopIconMeta[], bounds: IconBounds | null): Record<string, IconPoint> {
+  const twoColumnRows = Math.ceil(items.length / ICON_GRID.columns);
+  const room = bounds ? bounds.height - ICON_GRID.top - ICON_GRID.height : Infinity;
+  const pitchY = twoColumnRows <= 1 ? PITCH_Y : Math.min(PITCH_Y, room / (twoColumnRows - 1));
+  if (pitchY >= MIN_PITCH_Y) {
+    const columns = ICON_GRID.columns;
+    return Object.fromEntries(items.map((item, index) => [item.id, { right: ICON_GRID.right + (columns - 1 - index % columns) * PITCH_X, top: ICON_GRID.top + Math.floor(index / columns) * pitchY }]));
+  }
   const rows = bounds ? fits(bounds.height, ICON_GRID.top, ICON_GRID.height, PITCH_Y) : items.length;
   const columns = Math.max(ICON_GRID.columns, Math.ceil(items.length / rows));
   return Object.fromEntries(items.map((item, index) => [item.id, cellPoint(columns - 1 - index % columns, Math.floor(index / columns))]));
