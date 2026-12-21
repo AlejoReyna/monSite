@@ -61,17 +61,8 @@ const AWS_CLOUD_BADGE = {
 };
 /* The phone home screen (below lg): the intro card, then these apps four to a row, then the assistant bar. */
 const HOME_APPS = ["aipenguins", "clabe402", "cards402", "cafeteria", "inverater", "plebes", "nonamedbot", "monetta", "wedding", "wedding-cindy", "gameboy", "aws-ai"];
-type FolderId = "experience" | "ai" | "client" | "certifications" | "playground";
-/* The desktop shows five folders and the CV, a 2×3 grid. Each folder opens in Finder with its items;
-   the order inside a folder is the order of these lists. */
-const FOLDERS: { id: FolderId; title: { en: string; es: string }; tint: string; items: string[] }[] = [
-  { id: "experience", title: { en: "Experience", es: "Experiencia" }, tint: "blue", items: ["inverater", "plebes"] },
-  { id: "ai", title: { en: "AI & infra", es: "IA e infra" }, tint: "coral", items: ["clabe402", "cards402", "aipenguins", "cafeteria", "nonamedbot"] },
-  { id: "client", title: { en: "Client work", es: "Clientes" }, tint: "green", items: ["monetta", "wedding", "wedding-cindy"] },
-  { id: "certifications", title: { en: "Certifications", es: "Certificaciones" }, tint: "purple", items: ["aws-ai", "aws-cloud"] },
-  { id: "playground", title: { en: "Playground", es: "Playground" }, tint: "gold", items: ["gameboy"] },
-];
-const folderOf = (itemId: string) => FOLDERS.find(folder => folder.items.includes(itemId))?.id ?? null;
+/* Desktop and Finder show every project as its own app icon, in this order, then the CV. */
+const DESKTOP_ITEMS = [...projects.map(item => item.id), "monetta", "gameboy", "aws-ai", "aws-cloud"];
 // Exported from the Word CV; the browser's own PDF viewer opens it in a new tab.
 const CV = {
   id: "cv",
@@ -132,13 +123,12 @@ export default function MacProjects({
   const copyText = useCopy();
   const { language } = useLanguage();
   const [selected, setSelected] = useState<string | null>(null);
-  const [folder, setFolder] = useState<FolderId | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [gameBoyOpen, setGameBoyOpen] = useState(false);
   // Sync Spotlight / Orbit project selection when Finder opens or the id changes.
   useEffect(() => {
     if (!selectedProjectId) return;
-    const timer = window.setTimeout(() => { setFolder(folderOf(selectedProjectId)); setSelected(selectedProjectId); }, 0);
+    const timer = window.setTimeout(() => setSelected(selectedProjectId), 0);
     return () => window.clearTimeout(timer);
   }, [selectedProjectId, projectRequest, open]);
   const windowRef = useRef<HTMLElement>(null);
@@ -163,11 +153,8 @@ export default function MacProjects({
     : { title: copyText("Projects"), back: "All projects", close: "Close", minimize: "Minimize to Dock", maximize: "Maximize", restore: "Restore window size", open: "Open project", applications: "Applications", preview: "Preview", visit: "Visit web store", work: "What I did", role: "Role:", weddingDate: "Wedding date:", cv: "Open CV (PDF)" };
   const project = projects.find(item => item.id === selected);
   const app = selected === MONETTA.id ? MONETTA : null;
-  const openFolder = FOLDERS.find(item => item.id === folder) ?? null;
-  const goBack = () => { if (project || app) setSelected(null); else setFolder(null); };
   const dismiss = () => {
     cancelGenie.current?.();
-    setFolder(null);
     setSelected(null);
     minimized.current = false;
     setExpanded(false);
@@ -192,15 +179,7 @@ export default function MacProjects({
       return;
     }
     opener.current = button;
-    setFolder(current => current ?? folderOf(id));
     setSelected(id);
-    onOpen();
-    requestAnimationFrame(() => closeRef.current?.focus());
-  };
-  const showFolder = (id: FolderId, button: HTMLButtonElement) => {
-    opener.current = button;
-    setFolder(id);
-    setSelected(null);
     onOpen();
     requestAnimationFrame(() => closeRef.current?.focus());
   };
@@ -233,14 +212,17 @@ export default function MacProjects({
   };
   const monettaArt = <span className={styles.appArt} aria-hidden="true"><Image src={MONETTA.icon} alt="" width={96} height={96} unoptimized loading="eager" /></span>;
   const gameBoyArt = brandArt(GAMEBOY.id, GAMEBOY.icon);
-  const folderArt = (tint: string) => <span className={styles.folderArt} data-tint={tint} aria-hidden="true"><span className={styles.folderBack} /><span className={styles.folderFront} /></span>;
   const awsArt = <span className={`${styles.appArt} ${styles.badgeArt}`} aria-hidden="true"><Image src={AWS_BADGE.icon} alt="" width={96} height={96} unoptimized loading="eager" /></span>;
   const awsCloudArt = <span className={`${styles.appArt} ${styles.cloudBadgeArt}`} aria-hidden="true"><span>AWS</span><small>Cloud</small></span>;
   // A blank page with a folded corner, like the generic PDF icon in macOS.
   const cvArt = <span className={styles.documentArt} aria-hidden="true"><span className={styles.documentPage}>PDF</span></span>;
-  // Order here is the default desktop arrangement: five folders and the CV, filled row by row in two columns.
+  const itemTitle = (id: string) => projects.find(entry => entry.id === id)?.title ?? (id === MONETTA.id ? MONETTA.title : id === GAMEBOY.id ? GAMEBOY.title : id === "aws-ai" ? AWS_BADGE.title : id === "aws-cloud" ? AWS_CLOUD_BADGE.title : id);
+  const itemArt = (id: string) => projects.some(entry => entry.id === id) ? projectArt(id) : id === MONETTA.id ? monettaArt : id === GAMEBOY.id ? gameBoyArt : id === "aws-ai" ? awsArt : awsCloudArt;
+  // Order here is the default desktop arrangement, filled row by row in two columns (more columns when they don't fit).
   const desktopIcons: DesktopIconItem[] = [
-    ...FOLDERS.map(item => ({ id: `folder-${item.id}`, title: item.title[language], kind: "folder" as const, ariaLabel: `${copy.open}: ${item.title[language]}`, art: folderArt(item.tint), onOpen: (button: HTMLButtonElement) => showFolder(item.id, button) })),
+    ...DESKTOP_ITEMS.map((id): DesktopIconItem => id === "aws-ai" || id === "aws-cloud"
+      ? { id, title: itemTitle(id), kind: "web", ariaLabel: id === "aws-ai" ? AWS_BADGE.label : AWS_CLOUD_BADGE.label, href: id === "aws-ai" ? AWS_BADGE.href : AWS_CLOUD_BADGE.href, art: itemArt(id) }
+      : { id, title: itemTitle(id), kind: "application", ariaLabel: `${copy.open}: ${itemTitle(id)}`, art: itemArt(id), onOpen: button => openItem(id, button) }),
     { id: CV.id, title: CV.title, kind: "pdf", ariaLabel: copy.cv, href: CV.href, art: cvArt },
   ];
   const linkLauncher = (id: string, title: string, label: string, href: string, art: ReactNode) => <a key={id} className={styles.folderButton} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>{art}<strong>{title}</strong></a>;
@@ -289,11 +271,11 @@ export default function MacProjects({
         {/* The title bar moves the window; double-clicking it zooms, as in macOS's default setting. */}
         <header className={styles.toolbar} {...(expanded ? {} : titleBarProps)} onDoubleClick={event => { if (!(event.target as Element).closest("button, a")) setExpanded(value => !value); }}>
           <div className={styles.traffic}><button ref={closeRef} className={styles.close} onClick={dismiss} aria-label={copy.close}><X size={10} /></button><button className={styles.minimize} onClick={minimize} aria-label={copy.minimize}><Minus size={10} /></button><button className={styles.zoom} onClick={() => setExpanded(value => !value)} aria-label={expanded ? copy.restore : copy.maximize} aria-pressed={expanded}>{expanded ? <Minimize2 size={9} /> : <Maximize2 size={9} />}</button></div>
-          {(project || app || openFolder) && <div className={styles.navigation}><button onClick={goBack} aria-label={project || app ? (openFolder?.title[language] ?? copy.back) : copy.back}><ChevronLeft size={20} /></button></div>}
-          <strong>{project?.title ?? app?.title ?? openFolder?.title[language] ?? copy.title}<span className={styles.titleContext}> — {app ? copy.applications : "Local"}</span></strong>
+          {(project || app) && <div className={styles.navigation}><button onClick={() => setSelected(null)} aria-label={copy.back}><ChevronLeft size={20} /></button></div>}
+          <strong>{project?.title ?? app?.title ?? copy.title}<span className={styles.titleContext}> — {app ? copy.applications : "Local"}</span></strong>
         </header>
         <div className={styles.body}>
-          <div className={styles.content} key={selected ?? folder ?? "all"}>
+          <div className={styles.content} key={selected ?? "all"}>
             {project ? <article className={`${styles.detail} ${project.highlights ? styles.detailLong : ""}`} style={{ "--folder-color": project.color } as CSSProperties}>
               <Cover project={project} label={copy.preview} />
               <div className={styles.detailText}>{project.category && <small>{copyText(project.category)}</small>}<h2>{copyText(project.title)}</h2>{project.role && <p className={styles.role}><strong>{copy.role}</strong> {project.role[language]}</p>}{project.weddingDate && <p className={styles.role}><strong>{copy.weddingDate}</strong> {project.weddingDate[language]}</p>}<p>{project.description[language]}</p>{project.highlights && <section className={styles.highlights} aria-label={copy.work}><h3>{copy.work}</h3><ol>{project.highlights[language].map(item => <li key={item}>{item}</li>)}</ol></section>}<ul>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul><a href={project.href} target="_blank" rel="noopener noreferrer">{copy.open}<ArrowUpRight size={14} /></a></div>
@@ -307,10 +289,8 @@ export default function MacProjects({
                 <dl className={styles.appInfo}>{app.info.map(item => <div key={item.label.en}><dt>{item.label[language]}</dt><dd>{typeof item.value === "string" ? item.value : item.value[language]}</dd></div>)}</dl>
                 <div className={`${styles.detailText} ${styles.appDescription}`}><p className={styles.role}><strong>{copy.role}</strong> {app.role[language]}</p><p>{app.description[language]}</p><section className={styles.highlights} aria-label={copy.work}><h3>{copy.work}</h3><ol>{app.highlights[language].map(item => <li key={item}>{item}</li>)}</ol></section><ul>{app.tags.map(tag => <li key={tag}>{tag}</li>)}</ul></div>
               </div>
-            </article> : openFolder ? <div className={styles.grid}>
-              {openFolder.items.map(folderItem)}
-            </div> : <div className={styles.grid}>
-              {FOLDERS.map(item => <button key={item.id} className={styles.folderButton} onClick={event => showFolder(item.id, event.currentTarget)} aria-label={`${copy.open}: ${item.title[language]}`}>{folderArt(item.tint)}<strong>{item.title[language]}</strong></button>)}
+            </article> : <div className={styles.grid}>
+              {DESKTOP_ITEMS.map(folderItem)}
               {linkLauncher(CV.id, CV.title, copy.cv, CV.href, cvArt)}
             </div>}
           </div>

@@ -207,16 +207,7 @@
   /* The phone gets its own home screen (.mobileHome below); the draggable desktop icons stay for lg+. */
   .desktopFolders { display: none; }
 }
-/* Desktop folders, one tint each (top of the back, middle and bottom of the front), as in the canvas. */
 a.folderButton { text-decoration: none; }
-.folderArt[data-tint] .folderBack { background: linear-gradient(var(--fold-light), var(--fold-mid) 62%, var(--fold-dark)); }
-.folderArt[data-tint] .folderBack::before { background: var(--fold-tab); }
-.folderArt[data-tint] .folderFront { background: linear-gradient(122deg, var(--fold-light), var(--fold-mid) 70%, var(--fold-dark)); }
-.folderArt[data-tint="blue"] { --fold-light: #8cc4f8; --fold-mid: #5aa9f5; --fold-dark: #3d8fe0; --fold-tab: #7ab8f5; }
-.folderArt[data-tint="coral"] { --fold-light: #ffab8e; --fold-mid: #f08159; --fold-dark: #d9663f; --fold-tab: #f79a79; }
-.folderArt[data-tint="green"] { --fold-light: #7fd9a8; --fold-mid: #45c285; --fold-dark: #2fa36b; --fold-tab: #6ccf99; }
-.folderArt[data-tint="purple"] { --fold-light: #ab9cf5; --fold-mid: #8875ee; --fold-dark: #6c5ad6; --fold-tab: #9b8bf2; }
-.folderArt[data-tint="gold"] { --fold-light: #e8cb72; --fold-mid: #d6b046; --fold-dark: #b8932e; --fold-tab: #e0bf5e; }
 /* AWS Cloud Practitioner has no badge image in the repo, so it is drawn as a plain tile. */
 .cloudBadgeArt { display: grid; place-content: center; gap: 0; width: 56px; height: 56px; border-radius: 12px; background: #232f3e; color: #fff; font: 800 15px/1 -apple-system, BlinkMacSystemFont, sans-serif; text-align: center; }
 .cloudBadgeArt small { color: #ff9900; font-size: 10px; font-weight: 700; }
