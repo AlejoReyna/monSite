@@ -62,7 +62,7 @@ export default function HeroV2({
   };
   // The mobile stage owns chat below lg; desktop windows stay mounted so their frames survive.
   const [isMobile, setIsMobile] = useState(false);
-  const [mobileView, setMobileView] = useState<"assistant" | "folders">("folders");
+  const [mobileView, setMobileView] = useState<"assistant" | "folders">("assistant");
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
     const update = () => setIsMobile(!mq.matches);
