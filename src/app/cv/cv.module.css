@@ -1,0 +1,57 @@
+/* /cv: black on white, one reading column, coral only for links and the download button. */
+.page {
+  --ink: #17151c;
+  --soft: #55505e;
+  --line: #e4e1e8;
+  --accent: #c2412f; /* the coral #ff8a7a darkened so links pass 4.5:1 on white */
+  --accent-bg: #ff8a7a;
+  min-height: 100svh;
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", sans-serif;
+}
+.toolbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; max-width: 860px; margin: 0 auto; padding: 12px 20px; background: #ffffffee; backdrop-filter: blur(8px); }
+.toolbarActions { display: flex; align-items: center; gap: 12px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); text-decoration: none; font-size: 14px; }
+.back:hover { color: var(--ink); }
+.download { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--accent-bg); color: #1a0f12; font-weight: 700; font-size: 14px; text-decoration: none; }
+.download:hover { background: #ffa092; }
+.sheet { max-width: 860px; margin: 0 auto; padding: 8px 20px 64px; }
+.hero { padding: 24px 0 20px; border-bottom: 1px solid var(--line); }
+.hero h1 { margin: 0; font-family: var(--font-geist-mono), Menlo, monospace; font-size: clamp(34px, 7vw, 52px); font-weight: 800; line-height: 1.05; letter-spacing: -.03em; }
+.role { margin: 8px 0 0; font-size: clamp(17px, 2.6vw, 21px); font-weight: 600; }
+.contact { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; color: var(--soft); font-size: 15px; }
+.page a:not(.download):not(.back) { color: var(--accent); text-underline-offset: 3px; }
+.page :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.page section { padding-top: 28px; }
+.page h2 { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--soft); }
+.entry + .entry { margin-top: 20px; }
+.entryHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.entryHead h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; }
+.org { font-weight: 800; }
+.meta { margin: 0; color: var(--soft); font-size: 14px; }
+.entry ul { margin: 8px 0 0; padding-left: 1.1em; }
+.entry li + li { margin-top: 4px; }
+.skills { display: grid; gap: 8px; margin: 0; }
+.skills div { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); gap: 4px 16px; }
+.skills dt { font-weight: 600; }
+.skills dd { margin: 0; }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+.columns p { margin: 0; }
+.plain { margin: 0; padding: 0; list-style: none; }
+.plain li + li { margin-top: 6px; }
+.strong { font-weight: 600; }
+.summary { max-width: 70ch; }
+.page section > p { margin: 0; }
+.page section > p + p { margin-top: 4px; }
+@media (max-width: 640px) {
+  .skills div, .columns { grid-template-columns: minmax(0, 1fr); }
+  .entryHead { flex-direction: column; }
+}
+@media print {
+  .toolbar { display: none; }
+  .page { font-size: 11pt; }
+  .sheet { max-width: none; padding: 0; }
+  .entry { break-inside: avoid; }
+  .page a:not(.download):not(.back) { color: var(--ink); text-decoration: none; }
+}

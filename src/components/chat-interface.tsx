@@ -3,12 +3,12 @@
 import { useCopy } from "@/components/use-copy";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import Image from "next/image";
-import { Folder, Github, Linkedin, Maximize2, Minimize2, Minus, Square, X } from "lucide-react";
+import { Download, Folder, Github, Linkedin, Mail, Maximize2, Minimize2, Minus, Sparkles, Square, X } from "lucide-react";
 import { useLanguage } from "@/components/lang-context";
 import { ContactEmailForm } from "@/components/contact-gateway";
 import { useChat } from "@/hooks/useChat";
 import { useTerminalIntro } from "@/hooks/useTerminalIntro";
-import { INTRO_BUTTON_STAGGER_MS, INTRO_FADE_MS } from "@/lib/terminal/intro";
+import { INTRO_ACTION_COUNT, INTRO_BUTTON_STAGGER_MS, INTRO_FADE_MS } from "@/lib/terminal/intro";
 import { CURATED_PROJECTS } from "@/lib/desktop/portfolio-content";
 import { dispatchDesktopAction } from "@/lib/desktop/desktop-store";
 import { TERMINAL_ABOUT, TERMINAL_COPY } from "@/lib/terminal/copy";
@@ -55,7 +55,7 @@ export default function ChatInterface({
   const [localEntries, setLocalEntries] = useState<LocalEntry[]>([]);
   const [welcome, setWelcome] = useState(true);
   const [welcomeVersion, setWelcomeVersion] = useState(0);
-  const intro = useTerminalIntro({ heading: copy.welcomeHeading, prefix: copy.welcomePrefix, portfolio: copy.welcomePortfolio, invitation: copy.assistantInvitation }, introVisible, `${language}-${welcomeVersion}`);
+  const intro = useTerminalIntro({ command: copy.whoamiCommand, invitation: copy.assistantInvitation }, introVisible, `${language}-${welcomeVersion}`);
   const [menuId, setMenuId] = useState<string | null>("welcome");
   const isWelcomeMenu = welcome && menuId === "welcome";
   const inputPlaceholder = isWelcomeMenu
@@ -91,7 +91,8 @@ export default function ChatInterface({
     { command: "/about", label: copy.about, hint: copy.aboutHint },
     { command: "/contact", label: copy.contact, hint: copy.contactHint },
   ];
-  const subtitleText = `${copy.welcomePrefix} ${copy.welcomePortfolio}`;
+  // The intro actions fade in one after another, then the menu follows them.
+  const revealDelay = (index: number) => ({ transitionDelay: intro.controlsVisible && !intro.reduced ? `${index * INTRO_BUTTON_STAGGER_MS}ms` : "0ms" } as CSSProperties);
   const commandDescriptions = [copy.help, copy.projects, copy.about, copy.contact, copy.ai, copy.menu, copy.clear, copy.exit];
 
   useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
@@ -255,7 +256,7 @@ export default function ChatInterface({
     }}>
       <div className={styles.menuOptions}>
       {menuItems.map((item, index) => (
-        <button key={item.command} type="button" title={item.hint} data-selected={selection === index} className={id === "welcome" ? styles.introControls : undefined} data-revealed={id === "welcome" ? intro.controlsVisible : undefined} style={{ transitionDelay: intro.controlsVisible && !intro.reduced ? `${index * INTRO_BUTTON_STAGGER_MS}ms` : "0ms" } as CSSProperties} onFocus={() => setSelection(index)} onMouseEnter={() => setSelection(index)} onClick={() => execute(item.command)}>
+        <button key={item.command} type="button" title={item.hint} data-selected={selection === index} className={id === "welcome" ? styles.introControls : undefined} data-revealed={id === "welcome" ? intro.controlsVisible : undefined} style={id === "welcome" ? revealDelay(INTRO_ACTION_COUNT + index) : undefined} onFocus={() => setSelection(index)} onMouseEnter={() => setSelection(index)} onClick={() => execute(item.command)}>
           <span className={styles.menuMarker} aria-hidden="true">{selection === index ? "❯" : " "}</span>
           <span className={styles.menuLabel}>{copyText(item.label)}</span><span className={styles.menuCommand} aria-hidden="true">{item.command}</span>
         </button>
@@ -326,7 +327,7 @@ export default function ChatInterface({
         <button type="button" onClick={onMinimize} disabled={!onMinimize} aria-label={copy.minimize} title={copy.minimize}><Minus size={10} /></button>
         <button type="button" onClick={onToggleMaximize} disabled={!onToggleMaximize} aria-label={maximized ? copy.restore : copy.maximize} title={maximized ? copy.restore : copy.maximize} aria-pressed={maximized}>{maximized ? <Minimize2 size={9} /> : <Maximize2 size={9} />}</button>
       </div>
-      {titlebarContent ?? <div className={styles.title}><Folder size={13} aria-hidden="true" /><span>{titleOverride ?? (compact ? (mode === "assistant" ? copy.assistant : copy.shell) : `alexis — portfolio — ${mode === "assistant" ? "AI" : "shell"}`)}</span></div>}
+      {titlebarContent ?? <div className={styles.title}><Folder size={13} aria-hidden="true" /><span>{titleOverride ?? (compact ? (mode === "assistant" ? copy.assistant : copy.shell) : `alexis — ${mode === "assistant" ? "assistant" : "zsh"}`)}</span></div>}
       {navInTitlebar && backToMenu && <div className={styles.titlebarNavigation} onPointerDown={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()}>{backToMenu}</div>}
     </div>}
     <div className={styles.workspace} data-terminal-content="">
@@ -338,24 +339,35 @@ export default function ChatInterface({
       }}>
         {welcome && <div key={`${language}-${welcomeVersion}`} className={styles.welcome}>
           <div className={styles.welcomeBody}>
-            <h2 className={styles.welcomeTitle} aria-label={`${copy.welcomeHeading}!`}>
+            <p className={styles.whoamiLine} aria-label={`$ ${copy.whoamiCommand}`}>
+              <span className={styles.whoamiPrompt} aria-hidden="true">$</span>
               <span className={styles.typingText} aria-hidden="true">
-                <span className={styles.typingReserve}>{copy.welcomeHeading}!</span>
-                <span className={styles.typingVisible}>{intro.heading.slice(0, copy.welcomeHeading.length)}<span className={styles.welcomePunctuation}>{intro.heading.endsWith("!") ? "!" : ""}</span></span>
-              </span>
-            </h2>
-            <p className={styles.welcomeSubtitle} aria-label={subtitleText} data-revealed={intro.subtitleVisible}>
-              <span className={styles.typingText} aria-hidden="true">
-                <span className={styles.typingReserve}>{copy.welcomePrefix} <em>{copy.welcomePortfolio}</em></span>
-                <span className={styles.typingVisible}>{intro.prefix}<em>{intro.portfolio}</em></span>
+                <span className={styles.typingReserve}>{copy.whoamiCommand}</span>
+                <span className={styles.typingVisible}>{intro.command}</span>
               </span>
             </p>
-            <nav className={`${styles.socialLinks} ${styles.introControls}`} aria-label={copy.socialLinks} data-revealed={intro.controlsVisible} inert={!intro.controlsVisible}>
-              <a href="https://github.com/AlejoReyna" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><Github size={19} aria-hidden="true" /></a>
-              <a href="https://www.linkedin.com/in/alexis-alberto-reyna-sánchez-6953102b4" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><Linkedin size={19} aria-hidden="true" /></a>
+            <h2 className={styles.welcomeTitle} data-revealed={intro.nameVisible}>Alexis Reyna</h2>
+            <p className={styles.welcomeTagline} data-revealed={intro.taglineVisible}>
+              {copy.taglineLead} <span className={styles.taglineAccent}>{copy.taglineAccent}</span>
+            </p>
+            <nav className={styles.introActions} aria-label={copy.introActions} inert={!intro.controlsVisible}>
+              <a className={`${styles.ctaPrimary} ${styles.introControls}`} data-revealed={intro.controlsVisible} style={revealDelay(0)} href="/cv/alexis-reyna-cv.pdf" download>
+                <Download size={16} aria-hidden="true" />{copy.downloadCv}
+              </a>
+              <button type="button" className={`${styles.ctaSecondary} ${styles.introControls}`} data-revealed={intro.controlsVisible} style={revealDelay(1)} onClick={() => execute("/contact")}>
+                <Mail size={16} aria-hidden="true" />{copy.contactMe}
+              </button>
+              <a className={`${styles.ctaIcon} ${styles.introControls}`} data-revealed={intro.controlsVisible} style={revealDelay(2)} href="https://github.com/AlejoReyna" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><Github size={18} aria-hidden="true" /></a>
+              <a className={`${styles.ctaIcon} ${styles.introControls}`} data-revealed={intro.controlsVisible} style={revealDelay(3)} href="https://www.linkedin.com/in/alexis-alberto-reyna-sánchez-6953102b4" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><Linkedin size={18} aria-hidden="true" /></a>
             </nav>
           </div>
           {renderMenu("welcome")}
+          {!compact && <div className={`${styles.welcomeAsk} ${styles.introControls}`} data-revealed={intro.controlsVisible} style={revealDelay(INTRO_ACTION_COUNT + menuItems.length)} inert={!intro.controlsVisible}>
+            <p className={styles.askLabel}><Sparkles size={14} aria-hidden="true" />{copy.askAssistant}</p>
+            <div className={styles.chips} role="group" aria-label={copy.askAssistant}>
+              {copy.examples.map(example => <button type="button" key={example} disabled={busy} onClick={() => execute(example)}>{example}</button>)}
+            </div>
+          </div>}
         </div>}
         {entries.map(item => item.source === "local" ? renderLocal(item.entry) : <div key={item.entry.id} className={styles.turn}>
           {item.entry.role === "user"

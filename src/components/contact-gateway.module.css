@@ -1,13 +1,13 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Get in touch — pixel edition. Cielo SMB2 con nubes pixel-art, título en
    tiles estilo logo de Claude Code y ventana/formulario NES: bordes duros,
-   sombras desplazadas sin blur y tipografía Press Start 2P.
+   sombras desplazadas sin blur y tipografía Menlo.
    ──────────────────────────────────────────────────────────────────────────── */
 .screen {
   --px-ink: #141414;
   --px-coral: #d97757;
   --px-coral-dark: #b05a37;
-  --px-font: var(--font-press-start), "Courier New", monospace;
+  --px-font: Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* Paleta de la terminal — negro elegante, texto claro visible */
   --contact-ink: #f9fafb;

@@ -75,7 +75,7 @@ export default function DesktopTerminalWindow({ id, active, count, visible, isDe
           theme={noBgImage ? "default" : "mac"}
           variant="panel"
           titlebarContent={<div className="flex min-w-0 flex-1 items-center gap-1 py-[3px] font-mono">
-            <span className="rounded-[5px] bg-[#55505b] px-[9px] py-[6px] text-xs leading-[1.2] text-white">Terminal {id}</span>
+            <span className="rounded-[5px] bg-[#55505b] px-[9px] py-[6px] text-xs leading-[1.2] text-white">alexis — zsh{count > 1 ? ` · ${id}` : ""}</span>
           </div>}
           className="!w-full !h-full max-w-none"
         />}

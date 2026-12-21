@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import NavbarV2 from "@/components/v2/navbar-v2";
 import LanguageSwitcher from "@/components/language-switcher";
 
-const HIDE_CHROME_PREFIXES = ["/blog", "/weddings", "/gba"];
+const HIDE_CHROME_PREFIXES = ["/blog", "/weddings", "/gba", "/cv"];
 
 function shouldHideChrome(pathname: string | null): boolean {
   if (!pathname) return false;

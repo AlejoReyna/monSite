@@ -3,11 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type TouchEvent } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
 import HeroV2 from "@/components/v2/hero-v2";
-import InveraterProjectGateway from "@/components/inverater-project-gateway";
-import ThisCafeteriaGateway from "@/components/this-cafeteria-gateway";
-import NoNamedBotGateway from "@/components/nonamedbot-gateway";
-import WeddingServiceGateway from "@/components/wedding-service-gateway";
-import PlebesProjectGateway from "@/components/plebes-project-gateway";
+import CaseStudyWindow from "@/components/case-study/case-study-window";
 import ContactGateway from "@/components/contact-gateway";
 import CrashEasterEgg from "@/components/playstation/crash-easter-egg";
 
@@ -26,17 +22,28 @@ const PANEL_TRANSITION = {
   duration: 0.62,
   ease: [0.16, 1, 0.3, 1] as const, // expo-out: arranque firme, asentado suave
 };
-type SequencePanel = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+type SequencePanel = 0 | 1 | 2;
 
 const PANELS: { id: SequencePanel; label: string }[] = [
   { id: 0, label: "Inicio" },
-  { id: 1, label: "Inverater" },
-  { id: 2, label: "Plebes" },
-  { id: 3, label: "This Cafetería" },
-  { id: 4, label: "Wedding Service" },
-  { id: 5, label: "NoNamedBot" },
-  { id: 6, label: "Get in touch" },
+  { id: 1, label: "Projects" },
+  { id: 2, label: "Get in touch" },
 ];
+// The case study window opens on this project unless a link or the navbar names another one.
+const DEFAULT_CASE_STUDY = "clabe402";
+// Old section names (navbar, /#inverater links) still land on their project's case study.
+const SECTION_PROJECTS: Record<string, string> = {
+  projects: DEFAULT_CASE_STUDY,
+  inverater: "inverater",
+  plebes: "plebes",
+  cafeteria: "cafeteria",
+  wedding: "wedding",
+  nonamedbot: "nonamedbot",
+  clabe402: "clabe402",
+  cards402: "cards402",
+  aipenguins: "aipenguins",
+  monetta: "monetta",
+};
 const LAST_PANEL = (PANELS.length - 1) as SequencePanel;
 const PANEL_SCROLLABLE_SELECTOR = "[data-carousel-scrollable='true']";
 const THEME_COLOR_META_ID = "site-theme-color";
@@ -46,12 +53,8 @@ const THEME_COLOR_META_ID = "site-theme-color";
 // color de fondo que queda detrás de la barra de estado en modo standalone.
 const PANEL_THEME_COLORS: Record<SequencePanel, string> = {
   0: "#0e131a", // Current macOS mobile desktop background
-  1: "#ff8448", // Inverater classic hero
-  2: "#662953", // Plebes — hsl(319 43% 28%) as a Safari-safe solid color
-  3: "#16110d", // Artisanal Brew (This Cafetería) — matches the panel's own background
-  4: "#3f3a35", // Wedding invitations
-  5: "#000000", // NoNamedBot
-  6: "#1c1033", // Get in touch — banda superior del atardecer pixelado
+  1: "#2a1458", // Case studies — the purple wallpaper behind the window
+  2: "#1c1033", // Get in touch — banda superior del atardecer pixelado
 };
 
 const applyThemeColor = (color: string) => {
@@ -101,12 +104,9 @@ const canScrollPanel = (element: HTMLElement, deltaY: number) => {
 
 export default function HeroCarouselSequence() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const inveraterProgress = useMotionValue(0);
-  const cafeteriaProgress = useMotionValue(0);
-  const nonamedbotProgress = useMotionValue(0);
-  const minecraftProgress = useMotionValue(0);
-  const plebesProgress = useMotionValue(0);
+  const projectsProgress = useMotionValue(0);
   const contactProgress = useMotionValue(0);
+  const [caseStudy, setCaseStudy] = useState(DEFAULT_CASE_STUDY);
   const isAnimatingRef = useRef(false);
   const activePanelRef = useRef<SequencePanel>(0);
   const createdThemeColorMetaRef = useRef<HTMLMetaElement | null>(null);
@@ -117,11 +117,7 @@ export default function HeroCarouselSequence() {
   const navLockedRef = useRef(false); // true mientras dura un gesto + enfriamiento
   const wheelAccumRef = useRef(0); // acumulador de deltaY hacia el umbral
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [cafeteriaPointerEvents, setCafeteriaPointerEvents] = useState<"none" | "auto">("none");
-  const [inveraterPointerEvents, setInveraterPointerEvents] = useState<"none" | "auto">("none");
-  const [nonamedbotPointerEvents, setNonamedbotPointerEvents] = useState<"none" | "auto">("none");
-  const [minecraftPointerEvents, setMinecraftPointerEvents] = useState<"none" | "auto">("none");
-  const [plebesPointerEvents, setPlebesPointerEvents] = useState<"none" | "auto">("none");
+  const [projectsPointerEvents, setProjectsPointerEvents] = useState<"none" | "auto">("none");
   const [contactPointerEvents, setContactPointerEvents] = useState<"none" | "auto">("none");
   const touchScrollableRef = useRef<HTMLElement | null>(null);
 
@@ -214,29 +210,9 @@ export default function HeroCarouselSequence() {
     setActivePanelState(panel);
   }, []);
 
-  useMotionValueEvent(cafeteriaProgress, "change", (latest) => {
+  useMotionValueEvent(projectsProgress, "change", (latest) => {
     const next = latest >= 0.98 ? "auto" : "none";
-    setCafeteriaPointerEvents((prev) => (prev === next ? prev : next));
-  });
-
-  useMotionValueEvent(inveraterProgress, "change", (latest) => {
-    const next = latest >= 0.98 ? "auto" : "none";
-    setInveraterPointerEvents((prev) => (prev === next ? prev : next));
-  });
-
-  useMotionValueEvent(nonamedbotProgress, "change", (latest) => {
-    const next = latest >= 0.98 ? "auto" : "none";
-    setNonamedbotPointerEvents((prev) => (prev === next ? prev : next));
-  });
-
-  useMotionValueEvent(minecraftProgress, "change", (latest) => {
-    const next = latest >= 0.98 ? "auto" : "none";
-    setMinecraftPointerEvents((prev) => (prev === next ? prev : next));
-  });
-
-  useMotionValueEvent(plebesProgress, "change", (latest) => {
-    const next = latest >= 0.98 ? "auto" : "none";
-    setPlebesPointerEvents((prev) => (prev === next ? prev : next));
+    setProjectsPointerEvents((prev) => (prev === next ? prev : next));
   });
 
   useMotionValueEvent(contactProgress, "change", (latest) => {
@@ -250,37 +226,13 @@ export default function HeroCarouselSequence() {
 
       const currentPanel = activePanelRef.current;
       isAnimatingRef.current = true;
-      setNavFontMode(
-        nextPanel === 1
-          ? "inverater"
-          : nextPanel === 3 || nextPanel === 5
-          ? "cafeteria"
-          : nextPanel === 4
-            ? "wedding"
-            : nextPanel === 6
-              ? "pixel"
-              : "default"
-      );
+      setNavFontMode(nextPanel === 2 ? "pixel" : "default");
       setActivePanel(nextPanel);
 
       // Pila de paneles deslizantes (índice = panelId - 1).
-      // 1: Inverater · 2: Plebes · 3: cafetería · 4: boda · 5: NoNamedBot · 6: contacto
-      const progresses = [
-        inveraterProgress,
-        plebesProgress,
-        nonamedbotProgress,
-        minecraftProgress,
-        cafeteriaProgress,
-        contactProgress,
-      ];
-      const pointerSetters = [
-        setInveraterPointerEvents,
-        setPlebesPointerEvents,
-        setNonamedbotPointerEvents,
-        setMinecraftPointerEvents,
-        setCafeteriaPointerEvents,
-        setContactPointerEvents,
-      ];
+      // 1: casos de estudio · 2: contacto
+      const progresses = [projectsProgress, contactProgress];
+      const pointerSetters = [setProjectsPointerEvents, setContactPointerEvents];
 
       // Durante la transición ningún panel deslizante recibe eventos.
       pointerSetters.forEach((setter) => setter("none"));
@@ -322,16 +274,7 @@ export default function HeroCarouselSequence() {
         animate(progresses[nextPanel], 0, { ...PANEL_TRANSITION, onComplete });
       }
     },
-    [
-      cafeteriaProgress,
-      inveraterProgress,
-      nonamedbotProgress,
-      minecraftProgress,
-      plebesProgress,
-      contactProgress,
-      setActivePanel,
-      setNavFontMode,
-    ]
+    [projectsProgress, contactProgress, setActivePanel, setNavFontMode]
   );
 
   // Salto a un panel concreto (rueda, teclado, swipe o clic en los puntos).
@@ -453,12 +396,11 @@ export default function HeroCarouselSequence() {
     const onNavigate = (event: Event) => {
       const section = (event as CustomEvent<string>).detail;
       if (section === "home") goToPanel(0);
-      else if (section === "inverater") goToPanel(1);
-      else if (section === "plebes") goToPanel(2);
-      else if (section === "cafeteria") goToPanel(3);
-      else if (section === "wedding") goToPanel(4);
-      else if (section === "nonamedbot") goToPanel(5);
-      else if (section === "contact") goToPanel(6);
+      else if (section === "contact") goToPanel(2);
+      else if (SECTION_PROJECTS[section]) {
+        setCaseStudy(SECTION_PROJECTS[section]);
+        goToPanel(1);
+      }
     };
     window.addEventListener("sequence:navigate", onNavigate);
     return () => window.removeEventListener("sequence:navigate", onNavigate);
@@ -468,13 +410,12 @@ export default function HeroCarouselSequence() {
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash.replace(/^#/, "");
-      if (hash === "contact") goToPanel(6);
+      if (hash === "contact") goToPanel(2);
       else if (hash === "home") goToPanel(0);
-      else if (hash === "inverater") goToPanel(1);
-      else if (hash === "plebes") goToPanel(2);
-      else if (hash === "cafeteria") goToPanel(3);
-      else if (hash === "wedding") goToPanel(4);
-      else if (hash === "nonamedbot") goToPanel(5);
+      else if (SECTION_PROJECTS[hash]) {
+        setCaseStudy(SECTION_PROJECTS[hash]);
+        goToPanel(1);
+      }
     };
 
     handleHash();
@@ -534,16 +475,12 @@ export default function HeroCarouselSequence() {
   }, []);
 
   const heroForegroundOpacity = useTransform(
-    inveraterProgress,
+    projectsProgress,
     [0.12, 0.72],
     [1, 0]
   );
-  const heroScale = useTransform(inveraterProgress, [0, 1], [1, 0.985]);
-  const inveraterY = useTransform(inveraterProgress, [0, 1], ["100%", "0%"]);
-  const nonamedbotY = useTransform(nonamedbotProgress, [0, 1], ["100%", "0%"]);
-  const cafeteriaY = useTransform(cafeteriaProgress, [0, 1], ["100%", "0%"]);
-  const minecraftY = useTransform(minecraftProgress, [0, 1], ["100%", "0%"]);
-  const plebesY = useTransform(plebesProgress, [0, 1], ["100%", "0%"]);
+  const heroScale = useTransform(projectsProgress, [0, 1], [1, 0.985]);
+  const projectsY = useTransform(projectsProgress, [0, 1], ["100%", "0%"]);
   const contactY = useTransform(contactProgress, [0, 1], ["100%", "0%"]);
   return (
     <>
@@ -558,7 +495,7 @@ export default function HeroCarouselSequence() {
         height: "100svh",
         position: "relative",
         zIndex: 1,
-        touchAction: activePanel === 1 || activePanel === 2 || activePanel === 4 || activePanel === 6 ? "pan-y" : "pan-x",
+        touchAction: activePanel === 0 ? "pan-x" : "pan-y",
         backgroundColor: PANEL_THEME_COLORS[activePanel],
       }}
     >
@@ -589,64 +526,16 @@ export default function HeroCarouselSequence() {
             position: "absolute",
             inset: 0,
             zIndex: 4,
-            y: inveraterY,
-            pointerEvents: inveraterPointerEvents,
+            y: projectsY,
+            pointerEvents: projectsPointerEvents,
             willChange: "transform",
+            display: "flex",
+            alignItems: "center",
+            background: "radial-gradient(120% 90% at 85% 10%, #c9a2e8 0%, #9b59c9 28%, #5b2a9e 58%, #2a1458 100%)",
+            paddingTop: "48px",
           }}
         >
-          <InveraterProjectGateway isActive={activePanel === 1} />
-        </motion.div>
-
-        <motion.div
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 5,
-            y: plebesY,
-            pointerEvents: plebesPointerEvents,
-            willChange: "transform",
-          }}
-        >
-          <PlebesProjectGateway isActive={activePanel === 2} />
-        </motion.div>
-
-        <motion.div
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 6,
-            y: nonamedbotY,
-            pointerEvents: nonamedbotPointerEvents,
-            willChange: "transform",
-          }}
-        >
-          <ThisCafeteriaGateway isActive={activePanel === 3} />
-        </motion.div>
-
-        <motion.div
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 7,
-            y: minecraftY,
-            pointerEvents: minecraftPointerEvents,
-            willChange: "transform",
-          }}
-        >
-          <WeddingServiceGateway isActive={activePanel === 4} />
-        </motion.div>
-
-        <motion.div
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 8,
-            y: cafeteriaY,
-            pointerEvents: cafeteriaPointerEvents,
-            willChange: "transform",
-          }}
-        >
-          <NoNamedBotGateway isActive={activePanel === 5} />
+          <CaseStudyWindow projectId={caseStudy} onSelect={setCaseStudy} isActive={activePanel === 1} />
         </motion.div>
 
         <motion.div
@@ -659,7 +548,7 @@ export default function HeroCarouselSequence() {
             willChange: "transform",
           }}
         >
-          <ContactGateway isActive={activePanel === 6} />
+          <ContactGateway isActive={activePanel === 2} />
         </motion.div>
 
       </div>

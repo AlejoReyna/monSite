@@ -4,9 +4,10 @@ import { useCopy } from "@/components/use-copy";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowUpRight, ChevronLeft, Maximize2, Minimize2, Minus, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Download, Maximize2, Minimize2, Minus, X } from "lucide-react";
 import { useLanguage } from "@/components/lang-context";
 import { animateGenie } from "@/lib/desktop/genie";
+import { TERMINAL_COPY } from "@/lib/terminal/copy";
 import { useWindowFrame } from "@/lib/desktop/use-window-frame";
 import DesktopIcons, { type DesktopIconItem } from "./desktop-icons";
 import WindowResizeHandles from "./window-resize-handles";
@@ -21,6 +22,9 @@ const projects = [
   { id: "wedding", title: "Andrea & Aldo", color: "#d5a4b2", image: "/andrea_hero.jpeg", video: "/wedding_preview.mp4", containImage: false, tags: ["Next.js", "React", "Google Maps", "WhatsApp"], href: "/weddings/andrea", description: { en: "An interactive wedding invitation for a celebration in Montemorelos, Nuevo León: everything a guest needs, from the countdown and schedule to directions, dress code, gifts and RSVP, in one page built for the phone.", es: "Invitación de boda interactiva para una celebración en Montemorelos, Nuevo León: todo lo que un invitado necesita, de la cuenta regresiva y el itinerario a la ubicación, el código de vestimenta, los regalos y la confirmación, en una sola página pensada para el celular." }, weddingDate: { en: "October 18, 2025", es: "18 de octubre de 2025" }, role: { en: "Designer & Front-end Developer", es: "Diseñador y desarrollador front-end" }, highlights: { en: ["Designed and built the whole invitation in Next.js and React, phone-first.", "A countdown to the big day, a photo carousel and a section for the couple's parents.", "Ceremony and reception schedule, with buttons that open Google Maps directions to each venue.", "Dress code and gift registry, with bank-transfer details and a link to the Amazon registry.", "RSVP over WhatsApp and a button to add the event to the guest's calendar.", "Automatic night mode that follows the system, and the phone's status bar changes colour with each section."], es: ["Diseñé y desarrollé la invitación completa en Next.js y React, pensada primero para el celular.", "Una cuenta regresiva al gran día, una galería en carrusel y la sección de los padres de los novios.", "Itinerario de la ceremonia y la recepción, con botones que abren la ruta en Google Maps para cada lugar.", "Código de vestimenta y mesa de regalos, con datos para transferencia y un enlace a la mesa de Amazon.", "Confirmación de asistencia por WhatsApp y un botón para agregar el evento al calendario.", "Modo nocturno automático según el sistema, y la barra de estado del celular cambia de color con cada sección."] } },
   { id: "wedding-cindy", title: "Cindy & Jorge", color: "#c9b7a4", image: "/cindy_hero.jpg", video: "/project-previews/cindy-jorge.mp4", containImage: false, tags: ["Next.js", "React", "CSS 3D", "Web3Forms", "Google Maps"], href: "/weddings/cindy", description: { en: "An immersive wedding invitation that opens like a sealed envelope, with the couple's song playing, a 3D photo gallery and everything guests need: schedule, directions, dress code, hotels, gifts and RSVP.", es: "Invitación de boda inmersiva que se abre como un sobre sellado, con la canción de los novios de fondo, una galería 3D y todo lo que los invitados necesitan: itinerario, ubicación, código de vestimenta, hoteles, regalos y confirmación." }, weddingDate: { en: "August 22, 2026", es: "22 de agosto de 2026" }, role: { en: "Designer & Front-end Developer", es: "Diseñador y desarrollador front-end" }, highlights: { en: ["Designed and built the whole invitation in Next.js and React, phone-first.", "An entrance screen with an envelope and a monogrammed wax seal: opening it starts the couple's song, with a player to pause it.", "A 3D perspective gallery built in CSS, browsed with arrows or by swiping.", "Schedule, Google Maps locations for the ceremony and reception, dress code and recommended hotels near the venue.", "Gift details inside an envelope, and an RSVP form that sends responses through Web3Forms.", "The phone's status bar changes colour with each section, and the envelope doesn't reappear on reload."], es: ["Diseñé y desarrollé la invitación completa en Next.js y React, pensada primero para el celular.", "Una pantalla de entrada con un sobre y un sello de lacre con el monograma: al abrirlo empieza la canción de los novios, con un reproductor para pausarla.", "Una galería 3D en perspectiva hecha con CSS, que se recorre con flechas o deslizando el dedo.", "Itinerario, ubicación de la ceremonia y la recepción en Google Maps, código de vestimenta y hoteles recomendados cerca del evento.", "Datos para regalos en un sobre, y un formulario de confirmación de asistencia que envía las respuestas con Web3Forms.", "La barra de estado del celular cambia de color con cada sección, y el sobre no vuelve a aparecer al recargar la página."] } },
   { id: "nonamedbot", title: "NoNamedBot", category: "AI / Trading agent", color: "#86b8ad", image: "/bnb_logo.webp", video: "/project-previews/nonamedbot.mp4", containImage: true, tags: ["Python", "pandas", "TWAK", "Next.js"], href: "https://github.com/AlejoReyna/no-named-yet-bot", description: { en: "An autonomous BNB Chain trading agent built for BNB Hack. Python scores tokens with regime-aware guardrails; TWAK executes self-custody swaps.", es: "Agente autónomo de trading en BNB Chain para BNB Hack. Python evalúa tokens con controles de riesgo y TWAK ejecuta swaps de autocustodia." } },
+  { id: "aipenguins", title: "AI Penguins", category: "Club Penguin / AI world", color: "#63b3ed", image: "/ai-penguins-cover.webp", containImage: true, tags: ["Docker", "Raspberry Pi", "K3s", "AI bots"], href: "https://aipenguins.xyz", description: { en: "A self-hosted Club Penguin world with AI-driven penguins, running on a Raspberry Pi.", es: "Un mundo de Club Penguin autohospedado con pingüinos impulsados por IA, corriendo en una Raspberry Pi." } },
+  { id: "clabe402", title: "Clabe402", category: "AI / Inference credits", color: "#c9a227", image: "/clabe402-cover.webp", containImage: false, tags: ["CoDi", "OpenAI-compatible API", "vLLM", "TypeScript"], href: "https://www.clabe402.xyz", description: { en: "AI inference credits in Mexican pesos: top up with CoDi and use open-weight models from the web chat or coding CLIs through an OpenAI-compatible API.", es: "Créditos de inferencia de IA en pesos mexicanos: recarga con CoDi y usa modelos de pesos abiertos desde el chat web o desde CLIs de código con una API compatible con OpenAI." } },
+  { id: "cards402", title: "Cards402", category: "Shopify / Gift cards", color: "#c2410c", image: "/cards402-cover.webp", containImage: false, tags: ["Shopify", "CoDi", "pey", "AWS", "Python"], href: "https://cards402.xyz", description: { en: "Batch Shopify gift cards for Mexican stores: one CoDi push payment via pey issues native gift cards, delivered to customers over WhatsApp.", es: "Tarjetas de regalo de Shopify en lote para tiendas mexicanas: un solo pago push CoDi vía pey emite las tarjetas nativas y se entregan por WhatsApp." } },
 ];
 
 // Monetta ships as an app, so the desktop shows its App Store icon and Finder an App Store-style page.
@@ -36,6 +40,9 @@ const ARTISANAL_ICON = "/desktop-icons/artisanal-brew.webp";
 const ANDREA_ICON = "/desktop-icons/andrea-aldo.webp";
 const CINDY_ICON = "/desktop-icons/cindy-jorge.webp";
 const NONAMEDBOT_ICON = "/desktop-icons/nonamedbot.webp";
+const AIPENGUINS_ICON = "/desktop-icons/ai-penguins.webp";
+const CLABE402_ICON = "/desktop-icons/clabe402.webp";
+const CARDS402_ICON = "/desktop-icons/cards402.svg";
 const GAMEBOY = {
   id: "gameboy",
   title: "Game Boy Color",
@@ -47,6 +54,24 @@ const AWS_BADGE = {
   label: "AWS Certified AI Practitioner",
   title: "AWS AI",
 };
+const AWS_CLOUD_BADGE = {
+  href: "https://www.credly.com/badges/40beddae-6b84-42af-a691-3e76dde659b4/public_url",
+  label: "AWS Certified Cloud Practitioner",
+  title: "AWS Cloud",
+};
+/* The phone home screen (below lg): the intro card, then these apps four to a row, then the assistant bar. */
+const HOME_APPS = ["aipenguins", "clabe402", "cards402", "cafeteria", "inverater", "plebes", "nonamedbot", "monetta", "wedding", "wedding-cindy", "gameboy", "aws-ai"];
+type FolderId = "experience" | "ai" | "client" | "certifications" | "playground";
+/* The desktop shows five folders and the CV, a 2×3 grid. Each folder opens in Finder with its items;
+   the order inside a folder is the order of these lists. */
+const FOLDERS: { id: FolderId; title: { en: string; es: string }; tint: string; items: string[] }[] = [
+  { id: "experience", title: { en: "Experience", es: "Experiencia" }, tint: "blue", items: ["inverater", "plebes"] },
+  { id: "ai", title: { en: "AI & infra", es: "IA e infra" }, tint: "coral", items: ["clabe402", "cards402", "aipenguins", "cafeteria", "nonamedbot"] },
+  { id: "client", title: { en: "Client work", es: "Clientes" }, tint: "green", items: ["monetta", "wedding", "wedding-cindy"] },
+  { id: "certifications", title: { en: "Certifications", es: "Certificaciones" }, tint: "purple", items: ["aws-ai", "aws-cloud"] },
+  { id: "playground", title: { en: "Playground", es: "Playground" }, tint: "gold", items: ["gameboy"] },
+];
+const folderOf = (itemId: string) => FOLDERS.find(folder => folder.items.includes(itemId))?.id ?? null;
 // Exported from the Word CV; the browser's own PDF viewer opens it in a new tab.
 const CV = {
   id: "cv",
@@ -91,6 +116,8 @@ export default function MacProjects({
   selectedProjectId = null,
   projectRequest = 0,
   desktopFoldersInteractive = true,
+  onAskAssistant,
+  onContact,
 }: {
   open: boolean;
   onOpen: () => void;
@@ -98,16 +125,20 @@ export default function MacProjects({
   selectedProjectId?: string | null;
   projectRequest?: number;
   desktopFoldersInteractive?: boolean;
+  /** Phone home screen: the assistant bar and the Contact button hand off to the terminal and Mail. */
+  onAskAssistant?: () => void;
+  onContact?: () => void;
 }) {
   const copyText = useCopy();
   const { language } = useLanguage();
   const [selected, setSelected] = useState<string | null>(null);
+  const [folder, setFolder] = useState<FolderId | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [gameBoyOpen, setGameBoyOpen] = useState(false);
   // Sync Spotlight / Orbit project selection when Finder opens or the id changes.
   useEffect(() => {
     if (!selectedProjectId) return;
-    const timer = window.setTimeout(() => setSelected(selectedProjectId), 0);
+    const timer = window.setTimeout(() => { setFolder(folderOf(selectedProjectId)); setSelected(selectedProjectId); }, 0);
     return () => window.clearTimeout(timer);
   }, [selectedProjectId, projectRequest, open]);
   const windowRef = useRef<HTMLElement>(null);
@@ -132,8 +163,12 @@ export default function MacProjects({
     : { title: copyText("Projects"), back: "All projects", close: "Close", minimize: "Minimize to Dock", maximize: "Maximize", restore: "Restore window size", open: "Open project", applications: "Applications", preview: "Preview", visit: "Visit web store", work: "What I did", role: "Role:", weddingDate: "Wedding date:", cv: "Open CV (PDF)" };
   const project = projects.find(item => item.id === selected);
   const app = selected === MONETTA.id ? MONETTA : null;
+  const openFolder = FOLDERS.find(item => item.id === folder) ?? null;
+  const goBack = () => { if (project || app) setSelected(null); else setFolder(null); };
   const dismiss = () => {
     cancelGenie.current?.();
+    setFolder(null);
+    setSelected(null);
     minimized.current = false;
     setExpanded(false);
     onClose();
@@ -157,7 +192,15 @@ export default function MacProjects({
       return;
     }
     opener.current = button;
+    setFolder(current => current ?? folderOf(id));
     setSelected(id);
+    onOpen();
+    requestAnimationFrame(() => closeRef.current?.focus());
+  };
+  const showFolder = (id: FolderId, button: HTMLButtonElement) => {
+    opener.current = button;
+    setFolder(id);
+    setSelected(null);
     onOpen();
     requestAnimationFrame(() => closeRef.current?.focus());
   };
@@ -174,7 +217,10 @@ export default function MacProjects({
           : id === "wedding" ? ANDREA_ICON
             : id === "wedding-cindy" ? CINDY_ICON
               : id === "nonamedbot" ? NONAMEDBOT_ICON
-                : null;
+                : id === "aipenguins" ? AIPENGUINS_ICON
+                  : id === "clabe402" ? CLABE402_ICON
+                    : id === "cards402" ? CARDS402_ICON
+                      : null;
   const brandArt = (id: string, icon: string) =>
     <span className={`${styles.appArt} ${styles.transparentArt} ${id === "plebes" || id === GAMEBOY.id ? styles.pixelArtAsset : id === "nonamedbot" ? styles.bscArt : id === "wedding-cindy" ? styles.cindyArt : ""}`} aria-hidden="true">
       <Image src={icon} alt="" width={96} height={96} unoptimized loading="eager" />
@@ -187,30 +233,67 @@ export default function MacProjects({
   };
   const monettaArt = <span className={styles.appArt} aria-hidden="true"><Image src={MONETTA.icon} alt="" width={96} height={96} unoptimized loading="eager" /></span>;
   const gameBoyArt = brandArt(GAMEBOY.id, GAMEBOY.icon);
+  const folderArt = (tint: string) => <span className={styles.folderArt} data-tint={tint} aria-hidden="true"><span className={styles.folderBack} /><span className={styles.folderFront} /></span>;
+  const awsArt = <span className={`${styles.appArt} ${styles.badgeArt}`} aria-hidden="true"><Image src={AWS_BADGE.icon} alt="" width={96} height={96} unoptimized loading="eager" /></span>;
+  const awsCloudArt = <span className={`${styles.appArt} ${styles.cloudBadgeArt}`} aria-hidden="true"><span>AWS</span><small>Cloud</small></span>;
   // A blank page with a folded corner, like the generic PDF icon in macOS.
   const cvArt = <span className={styles.documentArt} aria-hidden="true"><span className={styles.documentPage}>PDF</span></span>;
-  // Order here is the default desktop arrangement; kinds drive Clean Up By / Sort By Kind.
+  // Order here is the default desktop arrangement: five folders and the CV, filled row by row in two columns.
   const desktopIcons: DesktopIconItem[] = [
-    ...projects.map(item => ({ id: item.id, title: item.title, kind: "folder" as const, ariaLabel: `${copy.open}: ${item.title}`, art: projectArt(item.id), onOpen: (button: HTMLButtonElement) => openItem(item.id, button) })),
-    { id: MONETTA.id, title: MONETTA.title, kind: "application", ariaLabel: `${copy.open}: ${MONETTA.title}`, art: monettaArt, onOpen: button => openItem(MONETTA.id, button) },
-    { id: GAMEBOY.id, title: GAMEBOY.title, kind: "application", ariaLabel: `${copy.open}: ${GAMEBOY.title}`, art: gameBoyArt, onOpen: button => openItem(GAMEBOY.id, button) },
-    { id: "aws-ai", title: AWS_BADGE.title, kind: "web", ariaLabel: AWS_BADGE.label, href: AWS_BADGE.href, art: <span className={`${styles.appArt} ${styles.badgeArt}`} aria-hidden="true"><Image src={AWS_BADGE.icon} alt="" width={96} height={96} unoptimized loading="eager" /></span> },
+    ...FOLDERS.map(item => ({ id: `folder-${item.id}`, title: item.title[language], kind: "folder" as const, ariaLabel: `${copy.open}: ${item.title[language]}`, art: folderArt(item.tint), onOpen: (button: HTMLButtonElement) => showFolder(item.id, button) })),
     { id: CV.id, title: CV.title, kind: "pdf", ariaLabel: copy.cv, href: CV.href, art: cvArt },
   ];
+  const linkLauncher = (id: string, title: string, label: string, href: string, art: ReactNode) => <a key={id} className={styles.folderButton} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>{art}<strong>{title}</strong></a>;
+  const folderItem = (id: string) => {
+    const item = projects.find(entry => entry.id === id);
+    if (item) return launcher(item.id, item.title, projectArt(item.id));
+    if (id === MONETTA.id) return launcher(MONETTA.id, MONETTA.title, monettaArt);
+    if (id === GAMEBOY.id) return launcher(GAMEBOY.id, GAMEBOY.title, gameBoyArt);
+    if (id === "aws-ai") return linkLauncher(id, AWS_BADGE.title, AWS_BADGE.label, AWS_BADGE.href, awsArt);
+    if (id === "aws-cloud") return linkLauncher(id, AWS_CLOUD_BADGE.title, AWS_CLOUD_BADGE.label, AWS_CLOUD_BADGE.href, awsCloudArt);
+    return null;
+  };
+  const intro = TERMINAL_COPY[language];
+  const homeLabel = language === "es" ? { apps: "Proyectos", ask: "Pregúntale sobre mi trabajo…" } : { apps: "Projects", ask: "Ask about my work…" };
+  const homeApp = (id: string) => {
+    const item = projects.find(entry => entry.id === id);
+    const title = item?.title ?? (id === MONETTA.id ? MONETTA.title : id === GAMEBOY.id ? "Game Boy" : id === "aws-ai" ? AWS_BADGE.title : id);
+    const art = item ? projectArt(id) : id === MONETTA.id ? monettaArt : id === GAMEBOY.id ? gameBoyArt : awsArt;
+    if (id === "aws-ai") return <a key={id} className={styles.homeApp} href={AWS_BADGE.href} target="_blank" rel="noopener noreferrer" aria-label={AWS_BADGE.label}>{art}<span>{title}</span></a>;
+    return <button key={id} type="button" className={styles.homeApp} onClick={event => openItem(id, event.currentTarget)} aria-label={`${copy.open}: ${title}`}>{art}<span>{title}</span></button>;
+  };
   return <>
     <div className={styles.desktopSurface} onKeyDown={isolate} onTouchStart={isolate} onTouchEnd={isolate}>
       <DesktopIcons items={desktopIcons} interactive={desktopFoldersInteractive} label={copy.title} className={styles.desktopFolders} iconClassName={styles.folderButton} ghostClassName={styles.dragGhost} />
+      {/* Below lg the desktop is a phone home screen; it stays mounted behind the terminal view, inert. */}
+      <section className={styles.mobileHome} inert={!desktopFoldersInteractive} aria-label={homeLabel.apps}>
+        <div className={styles.homeCard}>
+          <p className={styles.homeCommand}><span aria-hidden="true">$ </span>{intro.whoamiCommand}</p>
+          <h2>Alexis Reyna</h2>
+          <p className={styles.homeTagline}>{intro.taglineLead} <span>{intro.taglineAccent}</span></p>
+          <div className={styles.homeActions}>
+            <a className={styles.homePrimary} href={CV.href} download><Download size={16} aria-hidden="true" />{intro.downloadCv}</a>
+            <button type="button" className={styles.homeSecondary} onClick={() => onContact?.()}>{intro.contactMe}</button>
+          </div>
+        </div>
+        <div className={styles.homeGrid} role="list" aria-label={homeLabel.apps}>
+          {HOME_APPS.map(id => <div key={id} role="listitem">{homeApp(id)}</div>)}
+        </div>
+        <button type="button" className={styles.homeAsk} onClick={() => onAskAssistant?.()}>
+          <span className={styles.homePrompt} aria-hidden="true">❯</span><span>{homeLabel.ask}</span><ChevronRight size={18} aria-hidden="true" />
+        </button>
+      </section>
     </div>
     {open && <div className={`${styles.surface} ${expanded ? styles.surfaceFullScreen : ""}`} onKeyDown={event => { event.stopPropagation(); if (event.key === "Escape") { event.preventDefault(); dismiss(); } }} onTouchStart={isolate} onTouchEnd={isolate}>
       <section ref={windowRef} className={`${styles.window} ${expanded ? styles.expanded : ""}`} style={expanded ? undefined : frameStyle} role="region" aria-label={`Finder — ${copy.title}`}>
         {/* The title bar moves the window; double-clicking it zooms, as in macOS's default setting. */}
         <header className={styles.toolbar} {...(expanded ? {} : titleBarProps)} onDoubleClick={event => { if (!(event.target as Element).closest("button, a")) setExpanded(value => !value); }}>
           <div className={styles.traffic}><button ref={closeRef} className={styles.close} onClick={dismiss} aria-label={copy.close}><X size={10} /></button><button className={styles.minimize} onClick={minimize} aria-label={copy.minimize}><Minus size={10} /></button><button className={styles.zoom} onClick={() => setExpanded(value => !value)} aria-label={expanded ? copy.restore : copy.maximize} aria-pressed={expanded}>{expanded ? <Minimize2 size={9} /> : <Maximize2 size={9} />}</button></div>
-          {(project || app) && <div className={styles.navigation}><button onClick={() => setSelected(null)} aria-label={copy.back}><ChevronLeft size={20} /></button></div>}
-          <strong>{project?.title ?? app?.title ?? copy.title}<span className={styles.titleContext}> — {app ? copy.applications : "Local"}</span></strong>
+          {(project || app || openFolder) && <div className={styles.navigation}><button onClick={goBack} aria-label={project || app ? (openFolder?.title[language] ?? copy.back) : copy.back}><ChevronLeft size={20} /></button></div>}
+          <strong>{project?.title ?? app?.title ?? openFolder?.title[language] ?? copy.title}<span className={styles.titleContext}> — {app ? copy.applications : "Local"}</span></strong>
         </header>
         <div className={styles.body}>
-          <div className={styles.content} key={selected ?? "all"}>
+          <div className={styles.content} key={selected ?? folder ?? "all"}>
             {project ? <article className={`${styles.detail} ${project.highlights ? styles.detailLong : ""}`} style={{ "--folder-color": project.color } as CSSProperties}>
               <Cover project={project} label={copy.preview} />
               <div className={styles.detailText}>{project.category && <small>{copyText(project.category)}</small>}<h2>{copyText(project.title)}</h2>{project.role && <p className={styles.role}><strong>{copy.role}</strong> {project.role[language]}</p>}{project.weddingDate && <p className={styles.role}><strong>{copy.weddingDate}</strong> {project.weddingDate[language]}</p>}<p>{project.description[language]}</p>{project.highlights && <section className={styles.highlights} aria-label={copy.work}><h3>{copy.work}</h3><ol>{project.highlights[language].map(item => <li key={item}>{item}</li>)}</ol></section>}<ul>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul><a href={project.href} target="_blank" rel="noopener noreferrer">{copy.open}<ArrowUpRight size={14} /></a></div>
@@ -224,10 +307,11 @@ export default function MacProjects({
                 <dl className={styles.appInfo}>{app.info.map(item => <div key={item.label.en}><dt>{item.label[language]}</dt><dd>{typeof item.value === "string" ? item.value : item.value[language]}</dd></div>)}</dl>
                 <div className={`${styles.detailText} ${styles.appDescription}`}><p className={styles.role}><strong>{copy.role}</strong> {app.role[language]}</p><p>{app.description[language]}</p><section className={styles.highlights} aria-label={copy.work}><h3>{copy.work}</h3><ol>{app.highlights[language].map(item => <li key={item}>{item}</li>)}</ol></section><ul>{app.tags.map(tag => <li key={tag}>{tag}</li>)}</ul></div>
               </div>
-            </article> : <div className={styles.grid}>
-              {projects.map(item => launcher(item.id, item.title, projectArt(item.id)))}
-              {launcher(MONETTA.id, MONETTA.title, monettaArt)}
-              {launcher(GAMEBOY.id, GAMEBOY.title, gameBoyArt)}
+            </article> : openFolder ? <div className={styles.grid}>
+              {openFolder.items.map(folderItem)}
+            </div> : <div className={styles.grid}>
+              {FOLDERS.map(item => <button key={item.id} className={styles.folderButton} onClick={event => showFolder(item.id, event.currentTarget)} aria-label={`${copy.open}: ${item.title[language]}`}>{folderArt(item.tint)}<strong>{item.title[language]}</strong></button>)}
+              {linkLauncher(CV.id, CV.title, copy.cv, CV.href, cvArt)}
             </div>}
           </div>
         </div>
