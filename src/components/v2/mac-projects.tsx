@@ -4,10 +4,9 @@ import { useCopy } from "@/components/use-copy";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Download, Maximize2, Minimize2, Minus, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, Maximize2, Minimize2, Minus, X } from "lucide-react";
 import { useLanguage } from "@/components/lang-context";
 import { animateGenie } from "@/lib/desktop/genie";
-import { TERMINAL_COPY } from "@/lib/terminal/copy";
 import { useWindowFrame } from "@/lib/desktop/use-window-frame";
 import DesktopIcons, { type DesktopIconItem } from "./desktop-icons";
 import WindowResizeHandles from "./window-resize-handles";
@@ -60,10 +59,10 @@ const AWS_CLOUD_BADGE = {
   label: "AWS Certified Cloud Practitioner",
   title: "AWS Cloud",
 };
-/* The phone home screen (below lg): the intro card, then these apps four to a row, then the assistant bar. */
-const HOME_APPS = ["aipenguins", "clabe402", "cards402", "cafeteria", "inverater", "plebes", "nonamedbot", "monetta", "wedding", "wedding-cindy", "gameboy", "aws-ai"];
 /* Desktop and Finder show every project as its own app icon, in this order, then the CV. */
 const DESKTOP_ITEMS = [...projects.map(item => item.id), "monetta", "gameboy", "aws-ai", "aws-cloud"];
+/* The desktop's two columns, read row by row: these come first, then the rest under Game Boy and AWS AI, then the CV. */
+const DESKTOP_ORDER = ["plebes", "cafeteria", "wedding-cindy", "nonamedbot", "clabe402", "cards402", "gameboy", "aws-ai", "inverater", "wedding", "aipenguins", "monetta", "aws-cloud"];
 // Exported from the Word CV; the browser's own PDF viewer opens it in a new tab.
 const CV = {
   id: "cv",
@@ -108,8 +107,6 @@ export default function MacProjects({
   selectedProjectId = null,
   projectRequest = 0,
   desktopFoldersInteractive = true,
-  onAskAssistant,
-  onContact,
 }: {
   open: boolean;
   onOpen: () => void;
@@ -117,9 +114,6 @@ export default function MacProjects({
   selectedProjectId?: string | null;
   projectRequest?: number;
   desktopFoldersInteractive?: boolean;
-  /** Phone home screen: the assistant bar and the Contact button hand off to the terminal and Mail. */
-  onAskAssistant?: () => void;
-  onContact?: () => void;
 }) {
   const copyText = useCopy();
   const { language } = useLanguage();
@@ -221,7 +215,7 @@ export default function MacProjects({
   const itemArt = (id: string) => projects.some(entry => entry.id === id) ? projectArt(id) : id === MONETTA.id ? monettaArt : id === GAMEBOY.id ? gameBoyArt : id === "aws-ai" ? awsArt : awsCloudArt;
   // Order here is the default desktop arrangement, filled row by row in two columns (more columns when they don't fit).
   const desktopIcons: DesktopIconItem[] = [
-    ...DESKTOP_ITEMS.map((id): DesktopIconItem => id === "aws-ai" || id === "aws-cloud"
+    ...DESKTOP_ORDER.map((id): DesktopIconItem => id === "aws-ai" || id === "aws-cloud"
       ? { id, title: itemTitle(id), kind: "web", ariaLabel: id === "aws-ai" ? AWS_BADGE.label : AWS_CLOUD_BADGE.label, href: id === "aws-ai" ? AWS_BADGE.href : AWS_CLOUD_BADGE.href, art: itemArt(id) }
       : { id, title: itemTitle(id), kind: "application", ariaLabel: `${copy.open}: ${itemTitle(id)}`, art: itemArt(id), onOpen: button => openItem(id, button) }),
     { id: CV.id, title: CV.title, kind: "pdf", ariaLabel: copy.cv, href: CV.href, art: cvArt },
@@ -236,36 +230,9 @@ export default function MacProjects({
     if (id === "aws-cloud") return linkLauncher(id, AWS_CLOUD_BADGE.title, AWS_CLOUD_BADGE.label, AWS_CLOUD_BADGE.href, awsCloudArt);
     return null;
   };
-  const intro = TERMINAL_COPY[language];
-  const homeLabel = language === "es" ? { apps: "Proyectos", ask: "Pregúntale sobre mi trabajo…" } : { apps: "Projects", ask: "Ask about my work…" };
-  const homeApp = (id: string) => {
-    const item = projects.find(entry => entry.id === id);
-    const title = item?.title ?? (id === MONETTA.id ? MONETTA.title : id === GAMEBOY.id ? "Game Boy" : id === "aws-ai" ? AWS_BADGE.title : id === "aws-cloud" ? AWS_CLOUD_BADGE.title : id);
-    const art = item ? projectArt(id) : id === MONETTA.id ? monettaArt : id === GAMEBOY.id ? gameBoyArt : id === "aws-ai" ? awsArt : awsCloudArt;
-    if (id === "aws-ai") return <a key={id} className={styles.homeApp} href={AWS_BADGE.href} target="_blank" rel="noopener noreferrer" aria-label={AWS_BADGE.label}>{art}<span>{title}</span></a>;
-    return <button key={id} type="button" className={styles.homeApp} onClick={event => openItem(id, event.currentTarget)} aria-label={`${copy.open}: ${title}`}>{art}<span>{title}</span></button>;
-  };
   return <>
     <div className={styles.desktopSurface} onKeyDown={isolate} onTouchStart={isolate} onTouchEnd={isolate}>
       <DesktopIcons items={desktopIcons} interactive={desktopFoldersInteractive} label={copy.title} className={styles.desktopFolders} iconClassName={styles.folderButton} ghostClassName={styles.dragGhost} />
-      {/* Below lg the desktop is a phone home screen; it stays mounted behind the terminal view, inert. */}
-      <section className={styles.mobileHome} inert={!desktopFoldersInteractive} aria-label={homeLabel.apps}>
-        <div className={styles.homeCard}>
-          <p className={styles.homeCommand}><span aria-hidden="true">$ </span>{intro.whoamiCommand}</p>
-          <h2>Alexis Reyna</h2>
-          <p className={styles.homeTagline}>{intro.taglineLead} <span>{intro.taglineAccent}</span></p>
-          <div className={styles.homeActions}>
-            <a className={styles.homePrimary} href={CV.href} download><Download size={16} aria-hidden="true" />{intro.downloadCv}</a>
-            <button type="button" className={styles.homeSecondary} onClick={() => onContact?.()}>{intro.contactMe}</button>
-          </div>
-        </div>
-        <div className={styles.homeGrid} role="list" aria-label={homeLabel.apps}>
-          {HOME_APPS.map(id => <div key={id} role="listitem">{homeApp(id)}</div>)}
-        </div>
-        <button type="button" className={styles.homeAsk} onClick={() => onAskAssistant?.()}>
-          <span className={styles.homePrompt} aria-hidden="true">❯</span><span>{homeLabel.ask}</span><ChevronRight size={18} aria-hidden="true" />
-        </button>
-      </section>
     </div>
     {open && <div className={`${styles.surface} ${expanded ? styles.surfaceFullScreen : ""}`} onKeyDown={event => { event.stopPropagation(); if (event.key === "Escape") { event.preventDefault(); dismiss(); } }} onTouchStart={isolate} onTouchEnd={isolate}>
       <section ref={windowRef} className={`${styles.window} ${expanded ? styles.expanded : ""}`} style={expanded ? undefined : frameStyle} role="region" aria-label={`Finder — ${copy.title}`}>

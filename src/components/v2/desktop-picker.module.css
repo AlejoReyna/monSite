@@ -177,24 +177,6 @@
   .macMobile .dock .language { display: grid; background: #ffffff14; font: 600 13px/1 -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .04em; }
 }
 
-/* On the phone home screen the Dock moves to the bottom edge and grows, as on iOS; the terminal view keeps it in the top row. */
-@media (max-width: 1023px) {
-  .macMobile[data-mobile-view="folders"] .dock {
-    top: auto;
-    right: auto;
-    bottom: max(12px, env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 24px;
-  }
-  .macMobile[data-mobile-view="folders"] .dock button,
-  .macMobile[data-mobile-view="folders"] .dock a { width: 48px; height: 48px; border-radius: 13px; }
-  .macMobile[data-mobile-view="folders"] .dock svg { width: 26px; height: 26px; }
-  .macMobile[data-mobile-view="folders"] .separator { height: 34px; }
-}
-
 /* Below 360px the extra language tile would push the Dock into the view switcher: tighten both. */
 @media (max-width: 359px) {
   .macMobile .dock { gap: 4px; padding: 4px; }
@@ -204,11 +186,6 @@
   .macMobile .dock a::before { inset: -2px; }
   .macMobile .dock svg { width: 20px; height: 20px; }
   .viewTrack button { width: 40px; }
-}
-@media (max-width: 359px) {
-  .macMobile[data-mobile-view="folders"] .dock { gap: 6px; padding: 6px 8px; }
-  .macMobile[data-mobile-view="folders"] .dock button,
-  .macMobile[data-mobile-view="folders"] .dock a { width: 42px; height: 42px; }
 }
 
 /* More: the menu bar is hidden below lg, so its language, motion and Focus controls live in this sheet. */
