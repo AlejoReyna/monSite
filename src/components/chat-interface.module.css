@@ -329,8 +329,9 @@
 .compact .composer { padding: 0 6px 4px; }
 .compact .inputRow { align-items: center; gap: 6px; min-height: 44px; padding: .6em .8em; }
 .compact .inputRow > .prompt { padding-top: 0; }
-.compact .inputRow textarea { min-height: 26px; font-size: var(--terminal-size); line-height: 1.35; padding-block: 4px; max-height: min(128px, 22svh); }
-.compact .assistantInvitation { padding-block: 4px; font-size: var(--terminal-size); line-height: 1.35; }
+/* iOS zooms into any field under 16px when it gets focus, so the phone input never goes below that. */
+.compact .inputRow textarea { min-height: 26px; font-size: max(16px, var(--terminal-size)); line-height: 1.35; padding-block: 4px; max-height: min(128px, 22svh); }
+.compact .assistantInvitation { padding-block: 4px; font-size: max(16px, var(--terminal-size)); line-height: 1.35; }
 .compact .stopButton { width: 32px; height: 32px; border-radius: 6px; }
 .compact .stopButton svg { width: 14px; height: 14px; }
 .compact .statusLine { font-size: clamp(9px, .78em, 11px); gap: 6px; padding-top: 2px; flex-wrap: wrap; }
