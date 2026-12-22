@@ -19,7 +19,7 @@ type ChatInterfaceProps = {
   className?: string;
   terminalClassName?: string;
   variant?: "card" | "panel";
-  theme?: "default" | "mac";
+  theme?: "default" | "mac" | "agy";
   onClose?: () => void;
   onMinimize?: () => void;
   onToggleMaximize?: () => void;

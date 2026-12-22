@@ -7,7 +7,7 @@
 .macCalm .dock, .macCalm .dock button, .macCalm .dock a { transition: none; }
 .macCalm .dock button:hover, .macCalm .dock a:hover { transform: none; }
 /* Full-bleed: the menu bar is translucent (see menu-bar.module.css) and shows this through it, like real macOS vibrancy. */
-.wallpaper { position: absolute; inset: 0; background: url('/macos-wallpaper-purple.webp') center center / cover no-repeat; }
+.wallpaper { position: absolute; inset: 0; background: linear-gradient(#0f0c24, #1a1238); }
 .macGif { position: absolute; z-index: 20; left: clamp(0rem, 1vw, 1.5rem); right: auto; top: 30px; bottom: 0; width: min(42vw, 34rem); height: auto; overflow: visible; pointer-events: none; }
 .macGifArt { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; }
 /* The still first frame paints with the page; mac-coffee-drawing.tsx swaps in the animation once it has downloaded. */
