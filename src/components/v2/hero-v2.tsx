@@ -297,7 +297,7 @@ export default function HeroV2({
       {!noBgImage && (
         <MobileMacStage
           view={mobileView}
-          theme="agy"
+          theme="gemini"
           open={mobileTerminalOpen}
           terminalIds={terminals.ids}
           activeTerminalId={activeTerminalId}

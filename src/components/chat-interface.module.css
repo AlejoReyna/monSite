@@ -363,3 +363,67 @@
 @media (pointer: coarse) {
   .compact.agy .statusLine { min-height: 32px; padding-right: 52px; align-items: center; padding-top: 0; }
 }
+
+/* Gemini, the look Alexis picked from the mockup: the wallpaper shows through a dark tint, a block-pixel
+   "> ALEXIS" wordmark, numbered tips in plain text and a bordered prompt anchored at the bottom. */
+.gemini {
+  --term-bg: rgb(14 11 34 / 58%);
+  --term-text: #e6e3f5;
+  --term-muted: #8d88aa;
+  --term-accent: #ff8a7a;
+  --term-highlight: #b9a7ff;
+  --term-line: #ffffff1a;
+  --term-font: "SF Mono", Menlo, Monaco, "JetBrains Mono", Consolas, monospace;
+  --gem-faint: #5c5878;
+  --gem-lav: #b9a7ff;
+  --gem-border: #8b7cf0aa;
+}
+.gemini .shell { border-color: #ffffff22; border-radius: 12px; box-shadow: 0 18px 50px #0b062055; text-shadow: 0 1px 2px #0008; }
+.gemini .titlebar { position: relative; min-height: 38px; padding: 0 14px; background: transparent; border-bottom: 0; }
+.gemini .workspace { --terminal-size: 14px; line-height: 1.6; }
+.gemini .scrollback { padding: 0 28px 10px; }
+.gemini .scrollback[data-welcome-only="true"] > .welcome { justify-content: flex-start; gap: 0; padding: 22px 0 0; }
+.geminiWelcome { display: flex; flex-direction: column; }
+.geminiWordmark { margin: 0; }
+.geminiWordmark[data-revealed="false"], .geminiTag[data-revealed="false"] { visibility: hidden; opacity: 0; }
+.geminiWordmark[data-revealed="true"], .geminiTag[data-revealed="true"] { transition: opacity var(--terminal-intro-fade, 220ms) ease-out; }
+.root[data-intro-reduced="true"] .geminiWordmark, .root[data-intro-reduced="true"] .geminiTag { transition: none; }
+.geminiTag { margin: 16px 0 6px !important; font-size: 15px; }
+.geminiTips ol { margin: 14px 0 0; padding: 0; list-style: none; }
+.geminiTips li { margin: 2px 0; }
+.geminiTips button, .geminiTips a { padding: 0; border: 0; background: none; color: var(--gem-lav); font: inherit; text-decoration: none; cursor: pointer; }
+.geminiTips button:hover, .geminiTips a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.geminiUsing { margin-top: auto !important; padding: 18px 4px 0; color: var(--gem-faint); font-size: 13px; }
+.geminiUsing a { color: inherit; text-decoration: none; }
+.geminiUsing a:hover { color: var(--term-muted); }
+.gemini .composer { padding: 6px 26px 12px; }
+.gemini .inputRow { gap: 10px; min-height: 0; padding: 12px 16px; border: 1px solid var(--gem-border); border-radius: 8px; background: transparent; }
+.gemini .inputRow:focus-within { background: #ffffff08; }
+.gemini .inputRow > .prompt { color: var(--gem-lav); font-weight: 400; }
+.gemini .assistantInvitation { color: var(--gem-faint); }
+.blockCursor { display: inline-block; width: 9px; height: 18px; margin-right: 10px; vertical-align: -3px; background: #fff; }
+.gemini .statusLine { color: var(--gem-faint); }
+.gemini .menuCommand, .gemini .helpList button { color: var(--gem-lav); }
+.gemini .responseMarker { color: var(--term-accent); }
+.gemini .userLine { background: #b9a7ff14; }
+.gemini .userLine .prompt { color: var(--gem-lav); }
+.gemini .latest { background: #1a1238; }
+/* Phone: same design at the mockup's phone size. */
+.compact.gemini .titlebar { min-height: 32px; }
+.compact.gemini .workspace { --terminal-size: 12.5px; line-height: 1.55; }
+.compact.gemini .scrollback { padding: 0 16px 6px; }
+.compact.gemini .scrollback[data-welcome-only="true"] > .welcome { padding-top: 4px; }
+.compact.gemini .geminiTag { margin: 10px 0 4px !important; font-size: 13px; }
+.compact.gemini .geminiTips ol { margin-top: 4px; }
+.compact.gemini .composer { padding: 4px 16px 8px; }
+.compact.gemini .inputRow { gap: 8px; min-height: 0; padding: 10px 12px; }
+.compact.gemini .blockCursor { width: 7px; height: 15px; margin-right: 8px; }
+/* On touch screens the secret ↑↑ button sits at the bottom right: the hint line makes room for it and lines up with it. */
+@media (pointer: coarse) {
+  .compact.gemini .statusLine { min-height: 32px; padding-top: 0; padding-right: 52px; align-items: center; }
+  .gemini .geminiTips button, .gemini .geminiTips a { min-height: 0; }
+}
+/* A short window drops the links line so the tips never slide under the prompt. */
+@container terminal (max-height: 490px) {
+  .gemini:not(.compact) .geminiUsing { display: none; }
+}

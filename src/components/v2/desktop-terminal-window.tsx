@@ -72,10 +72,10 @@ export default function DesktopTerminalWindow({ id, active, count, visible, isDe
           onMinimize={noBgImage ? undefined : onMinimize}
           onToggleMaximize={() => setExpanded(value => !value)}
           maximized={expanded}
-          theme={noBgImage ? "default" : "agy"}
+          theme={noBgImage ? "default" : "gemini"}
           variant="panel"
-          titlebarContent={<div className="flex min-w-0 flex-1 items-center gap-1 py-[3px] font-mono">
-            <span className="flex items-center gap-[7px] px-[6px] py-[6px] text-[13px] font-semibold leading-[1.2] text-[#e6e3f5]" style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}><i className="block h-[10px] w-[13px] rounded-[2px] bg-[#8ccf9a]" aria-hidden="true" />alexis{count > 1 ? ` · ${id}` : ""}</span>
+          titlebarContent={<div className="flex min-w-0 flex-1 items-center py-[3px]">
+            <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] text-[#5c5878]" style={{ fontFamily: "'SF Mono', Menlo, Monaco, monospace" }}>alexis — zsh{count > 1 ? ` · ${id}` : ""}</span>
           </div>}
           className="!w-full !h-full max-w-none"
         />}

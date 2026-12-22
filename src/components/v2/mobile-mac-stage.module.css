@@ -17,6 +17,9 @@
     transition: opacity 740ms ease, visibility 0s linear;
   }
 
+  /* The Gemini terminal is short, like the mockup: just the wordmark, the tips and the prompt, so the character stays in view. */
+  .stage[data-theme="gemini"] { --terminal-height: min(330px, 44svh); }
+
   /* Keep the mounted sessions intact; the incoming fade follows the window's
      opening duration so its content appears only after the surface is visible. */
   .stage[data-view="folders"] {
@@ -111,6 +114,9 @@
 
   .tabs button[aria-selected="true"] { color: #7aa2f7; background: #7aa2f71f; }
   .tabs button[data-minimized="true"] { opacity: .55; }
+  /* Hidden while "Back to menu" sits in the same bar. */
+  .singleTitle:not(:last-child) { display: none; }
+  .singleTitle { position: absolute; left: 50%; translate: -50% 0; color: #5c5878; font: 11px "SF Mono", Menlo, Monaco, monospace; white-space: nowrap; pointer-events: none; }
   .tabs button:disabled { opacity: .45; }
   .tabs button:focus-visible { outline: 2px solid #8ad69b; outline-offset: -2px; }
 
