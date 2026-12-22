@@ -247,3 +247,52 @@
 @media (prefers-reduced-motion: reduce) { .desktopFolders, .desktopFolders .folderButton, .desktopFolders[data-animate] .folderButton { transition: none; } }
 :global(html.mac-reduced-motion) .desktopFolders .folderButton { transition: none; }
 a.folderButton { text-decoration: none; }
+
+/* Phone home screen of apps (from the mockup): a tinted panel with a search field, group headings and four icons per row.
+   Only phones and tablets show it; the desktop keeps its loose icons. */
+.home { display: none; }
+@media (max-width: 1023px) {
+  .desktopFolders { display: none; }
+  .home {
+    position: absolute;
+    inset: 42px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #ffffff1c;
+    border-radius: 16px;
+    background: rgb(14 11 34 / 58%);
+    color: #e6e3f5;
+    text-shadow: 0 1px 2px #0008;
+    pointer-events: auto;
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+    transition: opacity 280ms ease 220ms, translate 280ms ease 220ms, visibility 0s linear;
+  }
+  .home[inert] { pointer-events: none; opacity: 0; translate: 0 6px; visibility: hidden; transition: opacity 180ms ease, translate 180ms ease, visibility 0s linear 180ms; }
+  .homeFind { display: flex; flex-shrink: 0; align-items: center; gap: 8px; margin: 12px 12px 2px; padding: 0 10px; border: 1px solid #8b7cf0aa; border-radius: 8px; color: #b9a7ff; font: 12px "SF Mono", Menlo, Monaco, monospace; }
+  .homeFind input { flex: 1; min-width: 0; height: 36px; padding: 0; border: 0; outline: none; background: transparent; color: #e6e3f5; font: 16px "SF Mono", Menlo, Monaco, monospace; }
+  .homeFind input::placeholder { color: #5c5878; }
+  .homeFind input:focus, .homeFind input:focus-visible { outline: none !important; box-shadow: none; }
+  .homeFind input::-webkit-search-cancel-button { filter: invert(.7); }
+  .homeFind:focus-within { border-color: #b9a7ff; }
+  /* Room at the end so the last row can scroll clear of the secret ↑↑ button in the corner. */
+  .homeList { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 10px 64px; }
+  .homeGroup h3 { margin: 12px 4px 6px; color: #b9a7ff; font: 400 11.5px "SF Mono", Menlo, Monaco, monospace; }
+  .homeGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 4px; }
+  .homeApp { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 4px 0; border: 0; border-radius: 10px; background: none; color: #fff; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .homeApp:active { background: #ffffff10; }
+  .homeApp:focus-visible { outline: 2px solid #b9a7ff; outline-offset: 2px; }
+  .homeIcon { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 2px 3px #0006); }
+  .homePixel { image-rendering: pixelated; }
+  .homeRounded { border-radius: 12px; }
+  /* Same crops as the desktop icons: the BNB diamond alone, and the Cindy & Jorge monogram in white. */
+  .homeBsc { object-fit: cover; object-position: left center; }
+  .homeInvert { filter: invert(1) drop-shadow(0 2px 3px #0006); }
+  .homePdf { display: grid; place-items: end center; width: 40px; height: 52px; padding-bottom: 6px; border-radius: 3px; background: #fff; color: #c0392b; font: 800 10px -apple-system, sans-serif; text-shadow: none; clip-path: polygon(0 0, 70% 0, 100% 22%, 100% 100%, 0 100%); }
+  .homeLabel { max-width: 100%; overflow: hidden; color: #fff; font: 500 11px -apple-system, BlinkMacSystemFont, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+  .homeEmpty { margin: 16px 4px; color: #8d88aa; font: 12px "SF Mono", Menlo, Monaco, monospace; }
+}
+@media (prefers-reduced-motion: reduce) { .home, .home[inert] { transition: none; } }
+:global(html.mac-reduced-motion) .home, :global(html.mac-reduced-motion) .home[inert] { transition: none; }
