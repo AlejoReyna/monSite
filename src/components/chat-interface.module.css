@@ -345,15 +345,21 @@
 /* Phone: the character stands right behind the terminal, so the window gets a near-opaque tint and a blur to keep text readable. */
 .compact.agy { --term-bg: rgb(14 11 34 / 86%); }
 .compact.agy .shell { -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%); }
-/* CV, contact, GitHub and LinkedIn stay on one row. */
+/* CV, contact, GitHub and LinkedIn stay on one row; icons never shrink, and on narrow phones the two text buttons drop their icons. */
 .compact.agy .introActions { flex-wrap: nowrap; gap: 8px; }
-.compact.agy .introActions a, .compact.agy .introActions button { flex-shrink: 0; padding-inline: 11px; white-space: nowrap; }
-.compact.agy .introActions .ctaPrimary, .compact.agy .introActions .ctaSecondary { flex-shrink: 1; min-width: 0; }
-.compact.agy .introActions .ctaIcon { padding: 0; }
-/* Shorter launcher rows so the whole menu fits above the input. */
-.compact.agy .menu button { min-height: 48px; padding-block: .35em; }
-.compact.agy .menuOptions { gap: .5em; padding-block: .4em; }
-/* On touch screens a small secret button sits in the bottom-right corner; keep the input and hint clear of it. */
+.compact.agy .introActions a, .compact.agy .introActions button { flex-shrink: 0; padding-inline: 12px; white-space: nowrap; }
+.compact.agy .introActions svg { flex-shrink: 0; }
+.compact.agy .introActions .ctaIcon { width: 44px; padding: 0; }
+.compact.agy .introActions .ctaPrimary, .compact.agy .introActions .ctaSecondary { flex: 1 1 auto; min-width: 0; }
+@container terminal (max-width: 420px) {
+  .compact.agy .introActions .ctaPrimary svg, .compact.agy .introActions .ctaSecondary svg { display: none; }
+}
+/* The three destinations share one row so nothing hides behind the input. */
+.compact.agy .welcome .menuOptions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0; }
+.compact.agy .welcome .menu { margin-top: .2em; padding: 0; }
+.compact.agy .welcome .menu button, .compact.agy .welcome .menu button:last-child { grid-column: auto; grid-template-columns: 1ch minmax(0, 1fr); min-height: 48px; padding: .35em .3em; }
+.compact.agy .welcome .menuLabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* On touch screens the secret ↑↑ button sits at the bottom right: the hint line makes room for it and lines up with it. */
 @media (pointer: coarse) {
-  .compact.agy .statusLine { min-height: 38px; padding-right: 50px; align-items: flex-start; }
+  .compact.agy .statusLine { min-height: 32px; padding-right: 52px; align-items: center; padding-top: 0; }
 }
