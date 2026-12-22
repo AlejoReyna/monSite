@@ -259,7 +259,6 @@
 .agy .welcomeTagline { color: var(--term-text); font-family: var(--term-font); font-weight: 400; }
 .agy .taglineAccent { color: var(--agy-amber); }
 .agy .whoamiPrompt, .agy .prompt { color: var(--term-accent); }
-.agy .introActions { font-family: var(--term-font); }
 .agy .introActions .ctaPrimary { background: var(--term-accent); color: #0f0c24; text-shadow: none; }
 .agy .introActions .ctaPrimary:hover { background: #9bbaff; }
 .agy .introActions .ctaSecondary, .agy .introActions .ctaIcon { border-color: #ffffff2e; }
@@ -342,3 +341,19 @@
 @media (prefers-reduced-motion: reduce) { .cursor, .activityMark { animation: none; } }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes breathe { 50% { opacity: .35; } }
+
+/* Phone: the character stands right behind the terminal, so the window gets a near-opaque tint and a blur to keep text readable. */
+.compact.agy { --term-bg: rgb(14 11 34 / 86%); }
+.compact.agy .shell { -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%); }
+/* CV, contact, GitHub and LinkedIn stay on one row. */
+.compact.agy .introActions { flex-wrap: nowrap; gap: 8px; }
+.compact.agy .introActions a, .compact.agy .introActions button { flex-shrink: 0; padding-inline: 11px; white-space: nowrap; }
+.compact.agy .introActions .ctaPrimary, .compact.agy .introActions .ctaSecondary { flex-shrink: 1; min-width: 0; }
+.compact.agy .introActions .ctaIcon { padding: 0; }
+/* Shorter launcher rows so the whole menu fits above the input. */
+.compact.agy .menu button { min-height: 48px; padding-block: .35em; }
+.compact.agy .menuOptions { gap: .5em; padding-block: .4em; }
+/* On touch screens a small secret button sits in the bottom-right corner; keep the input and hint clear of it. */
+@media (pointer: coarse) {
+  .compact.agy .statusLine { min-height: 38px; padding-right: 50px; align-items: flex-start; }
+}
