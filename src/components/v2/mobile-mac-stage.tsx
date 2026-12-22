@@ -10,7 +10,7 @@ import appearance from "./terminal-appearance.module.css";
 type MobileMacStageProps = {
   view?: "assistant" | "folders";
   open?: boolean;
-  theme?: "mac" | "default" | "agy";
+  theme?: "mac" | "default" | "agy" | "gemini";
   terminalIds: number[];
   activeTerminalId: number | null;
   minimizedTerminalIds: number[];
@@ -67,7 +67,7 @@ export default function MobileMacStage({
   </div>;
 
   return (
-    <div className={styles.stage} data-view={view} inert={view === "folders"} style={{
+    <div className={styles.stage} data-view={view} data-theme={theme} inert={view === "folders"} style={{
       "--visible-height": viewport.height ? `${viewport.height}px` : "100svh",
       "--keyboard-bottom": `${viewport.bottom}px`,
     } as CSSProperties}>
@@ -88,7 +88,9 @@ export default function MobileMacStage({
               compact
               theme={theme}
               variant="panel"
-              titlebarContent={terminalHeader}
+              titlebarContent={theme === "gemini" && terminalIds.length === 1
+                ? <span className={styles.singleTitle}>alexis — zsh</span>
+                : terminalHeader}
               className="!w-full !h-full max-w-none"
               onClose={() => {
                 setExpandedIds(current => current.filter(expandedId => expandedId !== id));

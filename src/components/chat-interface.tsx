@@ -13,13 +13,14 @@ import { CURATED_PROJECTS } from "@/lib/desktop/portfolio-content";
 import { dispatchDesktopAction } from "@/lib/desktop/desktop-store";
 import { TERMINAL_ABOUT, TERMINAL_COPY } from "@/lib/terminal/copy";
 import { completeTerminalCommand, parseTerminalCommand, TERMINAL_COMMANDS, type TerminalCommand } from "@/lib/terminal/commands";
+import PixelWordmark from "@/components/pixel-wordmark";
 import styles from "./chat-interface.module.css";
 
 type ChatInterfaceProps = {
   className?: string;
   terminalClassName?: string;
   variant?: "card" | "panel";
-  theme?: "default" | "mac" | "agy";
+  theme?: "default" | "mac" | "agy" | "gemini";
   onClose?: () => void;
   onMinimize?: () => void;
   onToggleMaximize?: () => void;
@@ -55,7 +56,10 @@ export default function ChatInterface({
   const [localEntries, setLocalEntries] = useState<LocalEntry[]>([]);
   const [welcome, setWelcome] = useState(true);
   const [welcomeVersion, setWelcomeVersion] = useState(0);
-  const intro = useTerminalIntro({ command: copy.whoamiCommand, invitation: copy.assistantInvitation }, introVisible, `${language}-${welcomeVersion}`);
+  // The Gemini look: block wordmark, numbered tips and a bordered prompt, as in the mockup Alexis picked.
+  const gemini = theme === "gemini";
+  const invitation = gemini ? (compact ? copy.geminiInvitationShort : copy.geminiInvitation) : copy.assistantInvitation;
+  const intro = useTerminalIntro({ command: copy.whoamiCommand, invitation }, introVisible, `${language}-${welcomeVersion}`);
   const [menuId, setMenuId] = useState<string | null>("welcome");
   const isWelcomeMenu = welcome && menuId === "welcome";
   const inputPlaceholder = isWelcomeMenu
@@ -265,7 +269,7 @@ export default function ChatInterface({
     </div>
   );
 
-  const prompt = (assistant = false) => <span className={styles.prompt} aria-hidden="true">{assistant ? "❯" : <><span>➜</span><span className={styles.directory}>~</span></>}</span>;
+  const prompt = (assistant = false) => <span className={styles.prompt} aria-hidden="true">{assistant ? (gemini ? ">" : "❯") : <><span>➜</span><span className={styles.directory}>~</span></>}</span>;
   const renderLocal = (entry: LocalEntry) => (
     <div className={styles.turn} key={entry.id} data-entry={entry.id}>
       <div className={styles.commandLine}>{prompt()}<span className={entry.kind === "/ai" ? styles.assistantTitle : undefined}>{entry.kind === "/ai" ? copy.ai : entry.command}</span></div>
@@ -337,7 +341,23 @@ export default function ChatInterface({
         followOutput.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
         if (followOutput.current) setUnread(false);
       }}>
-        {welcome && <div key={`${language}-${welcomeVersion}`} className={styles.welcome}>
+        {welcome && gemini && <div key={`${language}-${welcomeVersion}`} className={`${styles.welcome} ${styles.geminiWelcome}`}>
+          <h2 className={styles.srOnly}>Alexis Reyna</h2>
+          <PixelWordmark className={styles.geminiWordmark} cell={compact ? 7.5 : 12} data-revealed={intro.nameVisible} />
+          <p className={styles.geminiTag} data-revealed={intro.taglineVisible}>{copy.taglineLead} <span className={styles.taglineAccent}>{copy.taglineAccent}</span></p>
+          <div className={`${styles.geminiTips} ${styles.introControls}`} data-revealed={intro.controlsVisible} inert={!intro.controlsVisible}>
+            {!compact && <p className={styles.muted}>{copy.geminiStart}</p>}
+            <ol>
+              <li>1. <button type="button" onClick={() => execute("/projects")}>/projects</button> {compact ? copy.geminiProjectsShort : copy.geminiProjects}</li>
+              <li>2. <a href="/cv/alexis-reyna-cv.pdf" download>/cv</a> {compact ? copy.geminiCvShort : copy.geminiCv} · <button type="button" onClick={() => execute("/contact")}>/contact</button> {compact ? copy.geminiContactShort : copy.geminiContact}</li>
+              <li>3. {compact ? copy.geminiAskShort : copy.geminiAsk}<button type="button" onClick={() => execute("/help")}>/help</button>{compact ? "" : "."}</li>
+            </ol>
+          </div>
+          {!compact && <p className={`${styles.geminiUsing} ${styles.introControls}`} data-revealed={intro.controlsVisible}>
+            <a href="https://github.com/AlejoReyna" target="_blank" rel="noopener noreferrer">github.com/AlejoReyna</a> · <a href="https://www.linkedin.com/in/alexis-alberto-reyna-sánchez-6953102b4" target="_blank" rel="noopener noreferrer">linkedin</a> · AWS AI · AWS Cloud Practitioner
+          </p>}
+        </div>}
+        {welcome && !gemini && <div key={`${language}-${welcomeVersion}`} className={styles.welcome}>
           <div className={styles.welcomeBody}>
             <p className={styles.whoamiLine} aria-label={`$ ${copy.whoamiCommand}`}>
               <span className={styles.whoamiPrompt} aria-hidden="true">$</span>
@@ -387,12 +407,12 @@ export default function ChatInterface({
       <div className={styles.composer}>
         <form onSubmit={event => { event.preventDefault(); execute(input, true); }} className={styles.inputRow}>
           {prompt(true)}
-          <label htmlFor={inputId} className={styles.srOnly}>{isWelcomeMenu ? copy.assistantInvitation : copy.draft}</label>
+          <label htmlFor={inputId} className={styles.srOnly}>{isWelcomeMenu ? invitation : copy.draft}</label>
           <div className={styles.inputField}>
             <textarea ref={inputRef} id={inputId} rows={1} value={input} onChange={event => { setInput(event.target.value); setHistoryIndex(null); }} onKeyDown={handleInputKey} placeholder={inputPlaceholder} maxLength={500} autoComplete="off" autoCapitalize="sentences" enterKeyHint="send" spellCheck={false} aria-describedby={`${inputId}-hint`} />
             {isWelcomeMenu && <span key={`${language}-${welcomeVersion}`} className={styles.assistantInvitation} data-hidden={input.length > 0} aria-hidden="true">
-              <span className={styles.typingReserve}>{copy.assistantInvitation}</span>
-              <span className={styles.typingVisible}>{intro.invitation}</span>
+              <span className={styles.typingReserve}>{invitation}</span>
+              <span className={styles.typingVisible}>{gemini && !input && <span className={styles.blockCursor} />}{intro.invitation}</span>
             </span>}
           </div>
           {busy && <button type="button" className={styles.stopButton} onClick={chat.stop} title={`${copy.stop} (Esc)`} aria-label={copy.stop}><Square size={13} fill="currentColor" /></button>}
