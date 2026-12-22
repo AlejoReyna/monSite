@@ -8,6 +8,7 @@ import { ArrowUpRight, ChevronLeft, Maximize2, Minimize2, Minus, X } from "lucid
 import { useLanguage } from "@/components/lang-context";
 import { animateGenie } from "@/lib/desktop/genie";
 import { useWindowFrame } from "@/lib/desktop/use-window-frame";
+import { CASE_STUDIES, CASE_STUDY_GROUPS } from "@/lib/desktop/portfolio-content";
 import DesktopIcons, { type DesktopIconItem } from "./desktop-icons";
 import WindowResizeHandles from "./window-resize-handles";
 import styles from "./mac-projects.module.css";
@@ -120,6 +121,7 @@ export default function MacProjects({
   const [selected, setSelected] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [gameBoyOpen, setGameBoyOpen] = useState(false);
+  const [homeQuery, setHomeQuery] = useState("");
   // Sync Spotlight / Orbit project selection when Finder opens or the id changes.
   useEffect(() => {
     if (!selectedProjectId) return;
@@ -230,9 +232,40 @@ export default function MacProjects({
     if (id === "aws-cloud") return linkLauncher(id, AWS_CLOUD_BADGE.title, AWS_CLOUD_BADGE.label, AWS_CLOUD_BADGE.href, awsCloudArt);
     return null;
   };
+  // Phones show every project as a home screen of apps, grouped like the case studies, as in the mockup Alexis picked.
+  const appIcon = (id: string) => id === MONETTA.id ? MONETTA.icon : id === GAMEBOY.id ? GAMEBOY.icon : id === "aws-ai" ? AWS_BADGE.icon : id === "aws-cloud" ? AWS_CLOUD_BADGE.icon : brandIcon(id);
+  const homeGroups = [
+    ...CASE_STUDY_GROUPS.map(group => ({ id: group.id, label: group.label[language], items: Object.entries(CASE_STUDIES).filter(([, study]) => study.group === group.id).map(([id]) => id) })),
+    { id: "more", label: language === "es" ? "Más" : "More", items: [GAMEBOY.id, "aws-ai", "aws-cloud", CV.id] },
+  ];
+  const query = homeQuery.trim().toLowerCase();
+  const homeApp = (id: string) => {
+    const title = id === CV.id ? CV.title : itemTitle(id);
+    if (query && !title.toLowerCase().includes(query)) return null;
+    const icon = appIcon(id);
+    const art = id === CV.id
+      ? <span className={styles.homePdf} aria-hidden="true">PDF</span>
+      : icon && <Image className={`${styles.homeIcon} ${id === "plebes" || id === GAMEBOY.id ? styles.homePixel : ""} ${id === "clabe402" || id === MONETTA.id ? styles.homeRounded : ""} ${id === "nonamedbot" ? styles.homeBsc : ""} ${id === "wedding-cindy" ? styles.homeInvert : ""}`} src={icon} alt="" width={104} height={104} unoptimized loading="eager" />;
+    const label = <span className={styles.homeLabel}>{title}</span>;
+    if (id === CV.id) return <a key={id} className={styles.homeApp} href={CV.href} target="_blank" rel="noopener noreferrer" aria-label={copy.cv}>{art}{label}</a>;
+    if (id === "aws-ai" || id === "aws-cloud") return <a key={id} className={styles.homeApp} href={id === "aws-ai" ? AWS_BADGE.href : AWS_CLOUD_BADGE.href} target="_blank" rel="noopener noreferrer" aria-label={id === "aws-ai" ? AWS_BADGE.label : AWS_CLOUD_BADGE.label}>{art}{label}</a>;
+    return <button key={id} type="button" className={styles.homeApp} onClick={event => openItem(id, event.currentTarget)} aria-label={`${copy.open}: ${title}`}>{art}{label}</button>;
+  };
+  const homeSections = homeGroups.map(group => ({ ...group, apps: group.items.map(homeApp).filter(Boolean) })).filter(group => group.apps.length);
+
   return <>
     <div className={styles.desktopSurface} onKeyDown={isolate} onTouchStart={isolate} onTouchEnd={isolate}>
       <DesktopIcons items={desktopIcons} interactive={desktopFoldersInteractive} label={copy.title} className={styles.desktopFolders} iconClassName={styles.folderButton} ghostClassName={styles.dragGhost} />
+      <section className={styles.home} aria-label={copy.title} inert={!desktopFoldersInteractive}>
+        <label className={styles.homeFind}>
+          <span aria-hidden="true">/</span>
+          <input type="search" value={homeQuery} onChange={event => setHomeQuery(event.target.value)} placeholder={language === "es" ? "Buscar un proyecto" : "Search projects"} aria-label={language === "es" ? "Buscar un proyecto" : "Search projects"} enterKeyHint="search" autoComplete="off" />
+        </label>
+        <div className={styles.homeList}>
+          {homeSections.map(group => <div key={group.id} className={styles.homeGroup}><h3>{group.label}</h3><div className={styles.homeGrid}>{group.apps}</div></div>)}
+          {!homeSections.length && <p className={styles.homeEmpty}>{language === "es" ? "Ningún proyecto se llama así." : "No project matches that."}</p>}
+        </div>
+      </section>
     </div>
     {open && <div className={`${styles.surface} ${expanded ? styles.surfaceFullScreen : ""}`} onKeyDown={event => { event.stopPropagation(); if (event.key === "Escape") { event.preventDefault(); dismiss(); } }} onTouchStart={isolate} onTouchEnd={isolate}>
       <section ref={windowRef} className={`${styles.window} ${expanded ? styles.expanded : ""}`} style={expanded ? undefined : frameStyle} role="region" aria-label={`Finder — ${copy.title}`}>
