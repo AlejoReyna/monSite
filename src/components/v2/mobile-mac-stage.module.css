@@ -86,7 +86,7 @@
     gap: 4px;
     overflow-x: auto;
     padding: 3px 4px;
-    background: #29242e;
+    background: transparent;
     scrollbar-width: thin;
   }
 
@@ -103,12 +103,13 @@
 
   .terminal > .tabs {
     flex: 0 0 auto;
-    border: 1px solid #66666a;
+    background: rgb(14 11 34 / 58%);
+    border: 1px solid #ffffff22;
     border-bottom: 0;
     border-radius: 9px 9px 0 0;
   }
 
-  .tabs button[aria-selected="true"] { color: #fff; background: #55505b; }
+  .tabs button[aria-selected="true"] { color: #7aa2f7; background: #7aa2f71f; }
   .tabs button[data-minimized="true"] { opacity: .55; }
   .tabs button:disabled { opacity: .45; }
   .tabs button:focus-visible { outline: 2px solid #8ad69b; outline-offset: -2px; }

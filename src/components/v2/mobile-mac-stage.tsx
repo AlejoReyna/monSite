@@ -10,7 +10,7 @@ import appearance from "./terminal-appearance.module.css";
 type MobileMacStageProps = {
   view?: "assistant" | "folders";
   open?: boolean;
-  theme?: "mac" | "default";
+  theme?: "mac" | "default" | "agy";
   terminalIds: number[];
   activeTerminalId: number | null;
   minimizedTerminalIds: number[];

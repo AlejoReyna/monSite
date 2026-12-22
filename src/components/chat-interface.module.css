@@ -241,6 +241,47 @@
 .mindSheet .shell { border: 0; border-radius: 0; box-shadow: none; }
 .mac { --term-bg: rgb(21 21 21 / 97%); }
 .default { --term-bg: #151515; }
+/* Antigravity: the window lets the wallpaper through with only a dark tint; blue titles, amber activity, green marks. */
+.agy {
+  --term-bg: rgb(14 11 34 / 58%);
+  --term-text: #e6e3f5;
+  --term-muted: #8d88aa;
+  --term-accent: #7aa2f7;
+  --term-highlight: #b9a7ff;
+  --term-line: #ffffff26;
+  --agy-amber: #e8c37a;
+  --agy-green: #8ccf9a;
+}
+.agy .shell { border-color: #ffffff22; border-radius: 12px; box-shadow: 0 18px 50px #0b062055; text-shadow: 0 1px 2px #0008; }
+.agy .titlebar { background: transparent; border-bottom: 1px solid #ffffff1a; }
+.agy .welcomeTitle { color: var(--term-accent); font-family: var(--term-font); font-weight: 700; letter-spacing: -.01em; }
+.agy .welcomeTitle::before { content: ""; display: inline-block; width: .62em; height: .62em; margin-right: .32em; border-radius: 2px; background: var(--agy-green); vertical-align: .08em; }
+.agy .welcomeTagline { color: var(--term-text); font-family: var(--term-font); font-weight: 400; }
+.agy .taglineAccent { color: var(--agy-amber); }
+.agy .whoamiPrompt, .agy .prompt { color: var(--term-accent); }
+.agy .introActions { font-family: var(--term-font); }
+.agy .introActions .ctaPrimary { background: var(--term-accent); color: #0f0c24; text-shadow: none; }
+.agy .introActions .ctaPrimary:hover { background: #9bbaff; }
+.agy .introActions .ctaSecondary, .agy .introActions .ctaIcon { border-color: #ffffff2e; }
+.agy .introActions .ctaSecondary:hover, .agy .introActions .ctaIcon:hover { border-color: var(--term-accent); background: #7aa2f714; }
+.agy .menu button { border: 1px solid #ffffff1f; border-radius: 6px; }
+.agy .menu button:hover, .agy .menu button[data-selected="true"] { color: var(--term-accent); border-color: #7aa2f78c; background: #7aa2f712; }
+.agy .menu button[data-selected="true"] .menuMarker { color: var(--term-accent); }
+.agy .menuCommand { color: var(--term-muted); }
+.agy .askLabel svg { color: var(--agy-amber); }
+.agy .chips button { border-color: #ffffff26; background: #ffffff0a; color: var(--term-text); }
+.agy .chips button:hover:not(:disabled) { border-color: var(--term-accent); color: #fff; }
+.agy .helpList button { color: var(--term-accent); }
+.agy .userLine { background: #7aa2f714; }
+.agy .userLine .prompt { color: var(--term-accent); }
+.agy .responseMarker { color: var(--agy-amber); }
+.agy .completion { color: var(--agy-green); }
+.agy .activity { color: var(--agy-amber); }
+.agy .inputRow { border: 1px solid #ffffff22; border-radius: 8px; background: #ffffff0d; }
+.agy .inputRow:focus-within { border-color: #7aa2f7aa; background: #ffffff12; }
+.agy .inputRow > .prompt { color: var(--term-accent); }
+.agy .latest { background: #1a1238; }
+
 @container terminal (max-width: 500px) {
   .fullHint { display: none; }
   .shortHint { display: inline; }
