@@ -18,7 +18,7 @@ export const ASSISTANT_TOOLS = [
     type: "function" as const,
     function: {
       name: "answer_portfolio",
-      description: "Answer a question about Alexis using his verified CV dossier and curated portfolio facts only. Use it for experience, employers, dates, skills, availability and hiring questions.",
+      description: "Look up a fact about Alexis's experience, employers, dates, skills, availability or hiring. Do not use it for general conversation.",
       parameters: {
         type: "object",
         properties: {
@@ -158,7 +158,7 @@ export function answerFromCurated(topic: string | undefined, lang: Language): st
     const project = findProject(topic);
     if (project) return explainProjectText(project, lang);
     // A recruiter asking by voice gets the hiring status rather than a generic bio.
-    if (detectTopic(topic, lang) === "hiring") return hiringAnswer(lang);
+    if (detectTopic(topic) === "hiring") return hiringAnswer(lang);
   }
   return ABOUT_PORTFOLIO[lang];
 }

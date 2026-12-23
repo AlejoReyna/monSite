@@ -53,6 +53,7 @@ export default function HeroV2({
   const { language } = useLanguage();
   const heroRef = useRef<HTMLElement>(null);
   const [terminals, dispatchTerminals] = useReducer(terminalSessionsReducer, initialTerminalSessions);
+  const [terminalProjectId, setTerminalProjectId] = useState<string | null>(null);
   const macTerminalOpen = terminals.visible && terminals.ids.some(id => !terminals.minimizedIds.includes(id));
   const mobileTerminalOpen = terminals.visible && terminals.ids.length > 0;
   const activeTerminalId = terminals.activeId;
@@ -60,6 +61,12 @@ export default function HeroV2({
     dispatchTerminals({ type: "new" });
     if (isMobile) setMobileView("assistant");
   };
+  const openTerminalProject = (projectId: string) => {
+    setTerminalProjectId(projectId);
+    dispatchTerminals({ type: "new" });
+    if (isMobile) setMobileView("assistant");
+  };
+  const closeTerminalProject = () => setTerminalProjectId(null);
   // The mobile stage owns chat below lg; desktop windows stay mounted so their frames survive.
   const [isMobile, setIsMobile] = useState(false);
   const [mobileView, setMobileView] = useState<"assistant" | "folders">("assistant");
@@ -116,7 +123,7 @@ export default function HeroV2({
           terminalOpen={macTerminalOpen}
           terminalCount={terminals.ids.length}
           onTerminalLaunch={openTerminal}
-          onTerminalClose={() => { if (activeTerminalId !== null) dispatchTerminals({ type: "close", id: activeTerminalId }); }}
+          onTerminalClose={() => { if (activeTerminalId !== null) { setTerminalProjectId(null); dispatchTerminals({ type: "close", id: activeTerminalId }); } }}
           onTerminalFocus={() => { const id = activeTerminalId ?? terminals.ids.at(-1); if (id !== undefined && id !== null) dispatchTerminals({ type: "focus", id }); }}
           onTerminalOpenChange={(open) => {
             dispatchTerminals({ type: "visible", visible: open });
@@ -124,9 +131,11 @@ export default function HeroV2({
           }}
           mobileView={isMobile ? mobileView : undefined}
           onMobileViewChange={(view) => {
+            if (view === "assistant" && mobileView === "folders") setTerminalProjectId(null);
             setMobileView(view);
             if (view === "assistant") dispatchTerminals({ type: "visible", visible: true });
           }}
+          onOpenProjectInTerminal={openTerminalProject}
           macMobileStage
         />
       )}
@@ -263,11 +272,17 @@ export default function HeroV2({
         #work[data-active-panel="0"]:has(#home[data-desktop="mac"]) { touch-action: pan-y !important; }
         body:has(#work[data-active-panel="0"] #home[data-desktop="mac"]) .nav-v2-shell { visibility: hidden; }
         #home[data-desktop="mac"] .comic-terminal { left: auto; right: calc(${TERMINAL_RIGHT} - var(--terminal-offset, 0px)); top: calc(20% + var(--terminal-offset, 0px)); bottom: auto; translate: none; transform: none; width: min(740px, calc(100% - ${ICON_COLUMN_STRIP}px - ${TERMINAL_GUTTER} - 24px)); }
+        #home[data-desktop="mac"] .comic-terminal:not([data-framed]):not([data-expanded="true"]) { transition: top 300ms cubic-bezier(.16, 1, .3, 1), width 300ms cubic-bezier(.16, 1, .3, 1); }
         #home[data-desktop="mac"] .comic-terminal > [data-visible] { height: min(500px, calc(80svh - var(--mac-dock-gutter, 90px) - 16px)); }
+        #home[data-desktop="mac"] .comic-terminal:not([data-framed]):not([data-expanded="true"]) > [data-visible] { transition: height 300ms cubic-bezier(.16, 1, .3, 1); }
+        #home[data-desktop="mac"] .comic-terminal[data-project-open="true"]:not([data-expanded="true"]) { top: 38px; width: min(880px, calc(100% - ${ICON_COLUMN_STRIP}px - ${TERMINAL_GUTTER} - 24px)); }
+        #home[data-desktop="mac"] .comic-terminal[data-project-open="true"]:not([data-expanded="true"]) > [data-visible] { height: min(760px, calc(100svh - 38px - var(--mac-dock-gutter, 90px) - 10px)); }
         #home[data-desktop="mac"] .comic-terminal[data-expanded="true"] { inset: 40px 12px var(--mac-dock-gutter, 90px); width: auto; transform: none !important; }
         #home[data-desktop="mac"] .comic-terminal[data-expanded="true"] > div { height: 100%; }
         #home[data-desktop="mac"] .comic-terminal[hidden] { display: none; }
         #home[data-desktop="mac"] .comic-terminal[data-framed] > div { height: 100%; }
+        html.mac-reduced-motion #home[data-desktop="mac"] .comic-terminal,
+        html.mac-reduced-motion #home[data-desktop="mac"] .comic-terminal > [data-visible] { transition: none; }
         #home[data-desktop="mac"] .terminal-switcher { position: absolute; z-index: 40; right: 18px; bottom: calc(var(--mac-dock-gutter, 90px) + 10px); display: flex; gap: 4px; max-width: min(70vw, 680px); overflow-x: auto; padding: 5px; border: 1px solid #ffffff30; border-radius: 9px; background: #25262bef; box-shadow: 0 10px 28px #0007; scrollbar-width: thin; }
         #home[data-desktop="mac"] .terminal-switcher button { flex: 0 0 auto; padding: 6px 9px; border: 0; border-radius: 5px; color: #ddd; background: transparent; font: 12px/1 Menlo, Monaco, monospace; cursor: pointer; }
         #home[data-desktop="mac"] .terminal-switcher button[aria-pressed="true"] { color: #fff; background: #2866d8; }
@@ -290,6 +305,8 @@ export default function HeroV2({
         }
         @media (prefers-reduced-motion: reduce) {
           .badge-float { animation: none; }
+          #home[data-desktop="mac"] .comic-terminal,
+          #home[data-desktop="mac"] .comic-terminal > [data-visible] { transition: none; }
         }
       `}</style>
       {/* Mobile mac: character stage + mind-sheet (desktop floating terminal stays lg+) */}
@@ -302,8 +319,11 @@ export default function HeroV2({
           terminalIds={terminals.ids}
           activeTerminalId={activeTerminalId}
           minimizedTerminalIds={terminals.minimizedIds}
+          activeProjectId={terminalProjectId}
+          onOpenProject={openTerminalProject}
+          onCloseProject={closeTerminalProject}
           onFocusTerminal={id => dispatchTerminals({ type: "focus", id })}
-          onCloseTerminal={id => dispatchTerminals({ type: "close", id })}
+          onCloseTerminal={id => { setTerminalProjectId(null); dispatchTerminals({ type: "close", id }); }}
           onMinimizeTerminal={id => dispatchTerminals({ type: "minimize", id })}
         />
       )}
@@ -318,8 +338,11 @@ export default function HeroV2({
         noBgImage={noBgImage}
         opacity={contentOpacity}
         heroRef={heroRef}
+        activeProjectId={terminalProjectId}
+        onOpenProject={openTerminalProject}
+        onCloseProject={closeTerminalProject}
         onFocus={() => dispatchTerminals({ type: "focus", id })}
-        onClose={() => dispatchTerminals({ type: "close", id })}
+        onClose={() => { setTerminalProjectId(null); dispatchTerminals({ type: "close", id }); }}
         onMinimize={() => dispatchTerminals({ type: "minimize", id })}
       />)}
       {!noBgImage && terminals.visible && (terminals.ids.length > 1 || terminals.minimizedIds.length > 0) && <nav className="terminal-switcher" aria-label={language === "es" ? "Ventanas de Terminal" : "Terminal windows"}>

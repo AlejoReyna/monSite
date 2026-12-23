@@ -1,8 +1,8 @@
 import type { Language } from "@/components/lang-context";
 
 export const TERMINAL_ABOUT: Record<Language, string> = {
-  en: "Alexis Reyna is a full-stack developer from Nuevo León, Mexico, with two years building and running financial systems and payment flows in production: Stripe and STP/SPEI integrations, back-end development and infrastructure.\n\nHe works across the whole cycle (API, database, infrastructure and deployment) in C#/.NET, Go, Ruby on Rails and TypeScript, and has also built crypto payment systems. Software Engineering at UANL (FIME) · AWS Certified AI Practitioner.",
-  es: "Alexis Reyna es un desarrollador full-stack de Nuevo León, México, con dos años construyendo y operando sistemas financieros y flujos de pago en producción: integraciones con Stripe y STP/SPEI, desarrollo de backend y administración de infraestructura.\n\nTrabaja el ciclo completo (API, base de datos, infraestructura y despliegue) en C#/.NET, Go, Ruby on Rails y TypeScript, y también ha desarrollado sistemas de pagos con criptomonedas. Ingeniería de Software en la UANL (FIME) · AWS Certified AI Practitioner.",
+  en: "Alexis Reyna is a full-stack software engineer from Nuevo León, Mexico, who builds LLM applications and AI agents in production: Clabe402, AI Penguins and Cards402. Before that, he spent two years on financial systems and payment flows: Stripe, STP/SPEI and the infrastructure behind them.\n\nHe works across the whole cycle (API, database, infrastructure and deployment) in Python, TypeScript, React, Go and C#/.NET, mostly on AWS. Studying Software Technology Engineering at UANL (FIME) · AWS Certified AI Practitioner and Cloud Practitioner.",
+  es: "Alexis Reyna es un ingeniero de software full-stack de Nuevo León, México, que construye aplicaciones con LLM y agentes de IA en producción: Clabe402, AI Penguins y Cards402. Antes trabajó dos años con sistemas financieros y flujos de pago: Stripe, STP/SPEI y la infraestructura detrás.\n\nTrabaja el ciclo completo (API, base de datos, infraestructura y despliegue) en Python, TypeScript, React, Go y C#/.NET, sobre todo en AWS. Estudia Ingeniería en Tecnología de Software en la UANL (FIME) · AWS Certified AI Practitioner y Cloud Practitioner.",
 };
 
 export const TERMINAL_COPY = {
@@ -36,7 +36,7 @@ export const TERMINAL_COPY = {
       "A whole day without screens. What's the plan?", "What song gets played until everyone asks you to stop?",
       "Which side project got wildly out of hand?", "What's something you're bad at but enjoy anyway?",
     ],
-    projectsIntro: "Selected projects — choose one to open it in Finder.", contactIntro: "Leave a message. Alexis will reply to your email.",
+    projectsIntro: "Selected projects — choose one to view it here.", contactIntro: "Leave a message. Alexis will reply to your email.",
     help: "Available commands", helpHint: "Tab completes commands. ↑ ↓ recall input. Shift+Enter adds a line. Esc stops a reply.",
     menu: "Show the main menu", clear: "Reset the terminal to its welcome screen", exit: "Return to the portfolio shell",
     shell: "Portfolio shell", assistant: "AI assistant", ready: "ready", thinking: "Thinking", writing: "Writing", done: "Completed", stopped: "Interrupted", stop: "Stop reply", send: "Send", retry: "Retry", latest: "↓ Latest output",
@@ -74,7 +74,7 @@ export const TERMINAL_COPY = {
       "Un día entero sin pantallas. ¿Qué se arma?", "¿Qué canción repites hasta que te esconden la bocina?",
       "¿Qué proyectito se te salió de las manos?", "¿Qué haces por gusto aunque te salga medio chueco?",
     ],
-    projectsIntro: "Proyectos seleccionados — elige uno para abrirlo en Finder.", contactIntro: "Deja un mensaje. Alexis responderá a tu correo.",
+    projectsIntro: "Proyectos seleccionados — elige uno para verlo aquí.", contactIntro: "Deja un mensaje. Alexis responderá a tu correo.",
     help: "Comandos disponibles", helpHint: "Tab completa comandos. ↑ ↓ recuperan entradas. Shift+Enter agrega una línea. Esc detiene la respuesta.",
     menu: "Mostrar el menú principal", clear: "Restablecer la terminal a su bienvenida", exit: "Volver a la terminal del portfolio",
     shell: "Terminal del portfolio", assistant: "Asistente IA", ready: "listo", thinking: "Pensando", writing: "Escribiendo", done: "Completado", stopped: "Interrumpido", stop: "Detener respuesta", send: "Enviar", retry: "Reintentar", latest: "↓ Última salida",

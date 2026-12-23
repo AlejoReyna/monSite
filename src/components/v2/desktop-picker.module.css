@@ -53,6 +53,7 @@
 .finder { background: linear-gradient(90deg,#18acff 50%,#b4e8ff 50%); color: #133757 !important; }
 .safari { background: linear-gradient(#6aeaff,#087af1); }
 .github { background: linear-gradient(#555864,#222530); }
+.linkedin { background: linear-gradient(#2f8fe0,#0a66c2); }
 .mail { background: linear-gradient(#249bff,#0e61d2); }
 .terminal { background: linear-gradient(#363835,#151613); }
 .settings { background: linear-gradient(#c9cdd8,#707787); }
@@ -176,6 +177,9 @@
   .macMobile .dock .more { display: grid; background: #ffffff14; }
   .macMobile .dock .language { display: grid; background: #ffffff14; font: 600 13px/1 -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .04em; }
 }
+
+/* One more tile does not fit beside the view switcher on a phone. */
+@media (max-width: 479px) { .macMobile .dock .linkedin { display: none; } }
 
 /* Below 360px the extra language tile would push the Dock into the view switcher: tighten both. */
 @media (max-width: 359px) {

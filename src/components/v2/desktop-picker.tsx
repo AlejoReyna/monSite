@@ -4,7 +4,7 @@ import { useCopy } from "@/components/use-copy";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Folder, Globe, MoreHorizontal, Moon, Sparkles, Terminal, Mail, Github } from "lucide-react";
+import { Folder, Globe, MoreHorizontal, Moon, Sparkles, Terminal, Mail, Github, Linkedin } from "lucide-react";
 import { useLanguage, type Language } from "@/components/lang-context";
 import { LanguageToggle } from "@/components/language-switcher";
 import { DesktopStoreProvider, useDesktopStore } from "@/lib/desktop/desktop-store";
@@ -24,7 +24,7 @@ const LANGUAGES: { id: Language; label: string; title: string }[] = [
   { id: "en", label: "EN", title: "English" },
 ];
 
-function MacDesktop({ macMobile = false, mobileView, onMobileViewChange }: { macMobile?: boolean; mobileView?: MobileView; onMobileViewChange?: (view: MobileView) => void }) {
+function MacDesktop({ macMobile = false, mobileView, onMobileViewChange, onOpenProjectInTerminal }: { macMobile?: boolean; mobileView?: MobileView; onMobileViewChange?: (view: MobileView) => void; onOpenProjectInTerminal?: (projectId: string) => void }) {
   const copyText = useCopy();
   const { language, setLanguage } = useLanguage();
   const store = useDesktopStore();
@@ -188,6 +188,11 @@ function MacDesktop({ macMobile = false, mobileView, onMobileViewChange }: { mac
             onClose={store.closeProjects}
             selectedProjectId={store.selectedProjectId}
             projectRequest={store.projectRequest}
+            onOpenProjectInTerminal={onOpenProjectInTerminal ? (projectId) => {
+              store.closeProjects();
+              store.closeMail();
+              onOpenProjectInTerminal(projectId);
+            } : undefined}
           />
           <MacMail open={store.mailOpen} onClose={store.closeMail} />
         </>
@@ -241,6 +246,16 @@ function MacDesktop({ macMobile = false, mobileView, onMobileViewChange }: { mac
             className={styles.github}
           >
             <Github />
+          </a>
+          <a
+            href="https://www.linkedin.com/in/alexis-alberto-reyna-sánchez-6953102b4"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            data-label="LinkedIn"
+            className={styles.linkedin}
+          >
+            <Linkedin />
           </a>
           <button
             onClick={() => store.openMail()}
@@ -373,6 +388,7 @@ export default function DesktopPicker({
   macMobileStage = false,
   mobileView,
   onMobileViewChange,
+  onOpenProjectInTerminal,
 }: {
   terminalOpen?: boolean;
   onTerminalOpenChange?: (open: boolean) => void;
@@ -384,10 +400,11 @@ export default function DesktopPicker({
   macMobileStage?: boolean;
   mobileView?: MobileView;
   onMobileViewChange?: (view: MobileView) => void;
+  onOpenProjectInTerminal?: (projectId: string) => void;
 }) {
   return (
     <DesktopStoreProvider terminalOpen={terminalOpen} onTerminalChange={onTerminalOpenChange} terminalCount={terminalCount} onTerminalLaunch={onTerminalLaunch} onTerminalClose={onTerminalClose} onTerminalFocus={onTerminalFocus}>
-      <MacDesktop macMobile={macMobileStage} mobileView={mobileView} onMobileViewChange={onMobileViewChange} />
+      <MacDesktop macMobile={macMobileStage} mobileView={mobileView} onMobileViewChange={onMobileViewChange} onOpenProjectInTerminal={onOpenProjectInTerminal} />
     </DesktopStoreProvider>
   );
 }

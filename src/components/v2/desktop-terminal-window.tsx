@@ -3,6 +3,8 @@
 import { useRef, useState, type CSSProperties, type RefObject } from "react";
 import { motion, useDragControls, type MotionValue } from "framer-motion";
 import ChatInterface from "@/components/chat-interface";
+import TerminalTitle from "@/components/terminal-title";
+import { getProjectTitle } from "@/lib/desktop/project-details";
 import { useWindowFrame } from "@/lib/desktop/use-window-frame";
 import WindowResizeHandles from "./window-resize-handles";
 import appearance from "./terminal-appearance.module.css";
@@ -16,28 +18,34 @@ type Props = {
   noBgImage: boolean;
   opacity: MotionValue<number>;
   heroRef: RefObject<HTMLElement | null>;
+  activeProjectId?: string | null;
+  onOpenProject?: (projectId: string) => void;
+  onCloseProject?: () => void;
   onFocus: () => void;
   onClose: () => void;
   onMinimize: () => void;
 };
 
-export default function DesktopTerminalWindow({ id, active, count, visible, isDesktop, noBgImage, opacity, heroRef, onFocus, onClose, onMinimize }: Props) {
+export default function DesktopTerminalWindow({ id, active, count, visible, isDesktop, noBgImage, opacity, heroRef, activeProjectId = null, onOpenProject, onCloseProject, onFocus, onClose, onMinimize }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const projectOpen = Boolean(activeProjectId);
+  const projectTitle = activeProjectId ? getProjectTitle(activeProjectId) : null;
   const drag = useDragControls();
   const windowRef = useRef<HTMLDivElement>(null);
   const frame = useWindowFrame(windowRef, {
-    enabled: isDesktop && !noBgImage && !expanded && visible,
+    enabled: isDesktop && !noBgImage && !expanded && !projectOpen && visible,
     minWidth: 380,
     minHeight: 280,
     insets: () => ({ top: 30, bottom: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mac-dock-gutter")) || 88 }),
   });
-  const windowed = !noBgImage && frame.resizable && !expanded;
+  const windowed = !noBgImage && frame.resizable && !expanded && !projectOpen;
 
   return <>
     <motion.div
       ref={windowRef}
       hidden={!visible}
       data-expanded={expanded}
+      data-project-open={projectOpen ? "true" : undefined}
       data-framed={windowed && frame.framed ? "" : undefined}
       drag={noBgImage && !expanded}
       dragControls={noBgImage ? drag : undefined}
@@ -74,8 +82,11 @@ export default function DesktopTerminalWindow({ id, active, count, visible, isDe
           maximized={expanded}
           theme={noBgImage ? "default" : "gemini"}
           variant="panel"
+          activeProjectId={activeProjectId}
+          onOpenProject={onOpenProject}
+          onCloseProject={onCloseProject}
           titlebarContent={<div className="flex min-w-0 flex-1 items-center py-[3px]">
-            <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] text-[#5c5878]" style={{ fontFamily: "'SF Mono', Menlo, Monaco, monospace" }}>alexis — zsh{count > 1 ? ` · ${id}` : ""}</span>
+            <TerminalTitle className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] text-[#5c5878]" style={{ fontFamily: "'SF Mono', Menlo, Monaco, monospace" }} suffix={`${projectTitle ? ` · ${projectTitle}` : ""}${count > 1 ? ` · ${id}` : ""}`} />
           </div>}
           className="!w-full !h-full max-w-none"
         />}

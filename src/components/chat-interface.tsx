@@ -14,6 +14,7 @@ import { dispatchDesktopAction } from "@/lib/desktop/desktop-store";
 import { TERMINAL_ABOUT, TERMINAL_COPY } from "@/lib/terminal/copy";
 import { completeTerminalCommand, parseTerminalCommand, TERMINAL_COMMANDS, type TerminalCommand } from "@/lib/terminal/commands";
 import PixelWordmark from "@/components/pixel-wordmark";
+import TerminalProjectView from "@/components/v2/terminal-project-view";
 import styles from "./chat-interface.module.css";
 
 type ChatInterfaceProps = {
@@ -33,6 +34,9 @@ type ChatInterfaceProps = {
   compact?: boolean;
   onTitlebarMenu?: (x: number, y: number) => void;
   introVisible?: boolean;
+  activeProjectId?: string | null;
+  onOpenProject?: (projectId: string) => void;
+  onCloseProject?: () => void;
 };
 
 type LocalEntry = { id: string; timestamp: Date; command: string; kind: TerminalCommand | "unknown" | "opened"; output?: string };
@@ -44,6 +48,7 @@ export default function ChatInterface({
   className, terminalClassName, variant = "card", theme = "default", onClose, onMinimize,
   onToggleMaximize, maximized = false, presentation = "window", onBusyChange,
   titleOverride, titlebarContent, compact = false, onTitlebarMenu, introVisible = true,
+  activeProjectId = null, onOpenProject, onCloseProject,
 }: ChatInterfaceProps) {
   const copyText = useCopy();
   const { language } = useLanguage();
@@ -100,6 +105,19 @@ export default function ChatInterface({
   const commandDescriptions = [copy.help, copy.projects, copy.about, copy.contact, copy.ai, copy.menu, copy.clear, copy.exit];
 
   useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
+
+  // Pressing Escape while inspecting a project returns to the terminal and restores its size.
+  useEffect(() => {
+    if (!activeProjectId || !onCloseProject || !introVisible) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (document.querySelector("dialog[open], [data-desktop-menu]")) return;
+      event.preventDefault();
+      onCloseProject();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeProjectId, onCloseProject, introVisible]);
 
   useEffect(() => {
     const viewport = scrollRef.current;
@@ -283,6 +301,10 @@ export default function ChatInterface({
           <p className={styles.muted}>{copy.projectsIntro}</p>
           <div className={styles.projectList}>
             {CURATED_PROJECTS.map(project => <button type="button" key={project.id} onClick={() => {
+              if (onOpenProject) {
+                onOpenProject(project.id);
+                return;
+              }
               scrollToLatest();
               addEntry(`open ${project.id}`, "opened", project.title);
               dispatchDesktopAction("open_projects", { projectId: project.id });
@@ -312,7 +334,8 @@ export default function ChatInterface({
 
   // Phones carry the way back in the title bar's right corner, leaving the output the terminal's full height.
   const navInTitlebar = compact && !isSheet;
-  const backToMenu = !menuId && <button type="button" onClick={() => execute("/menu")}>{copy.backToMenu}</button>;
+  const projectOpen = Boolean(activeProjectId);
+  const backToMenu = !projectOpen && !menuId && <button type="button" onClick={() => execute("/menu")}>{copy.backToMenu}</button>;
 
   const shell = <>
     {!isSheet && <div className={styles.titlebar} data-drag-handle="" tabIndex={onTitlebarMenu ? 0 : undefined} onDoubleClick={onToggleMaximize} onContextMenu={event => {
@@ -331,12 +354,13 @@ export default function ChatInterface({
         <button type="button" onClick={onMinimize} disabled={!onMinimize} aria-label={copy.minimize} title={copy.minimize}><Minus size={10} /></button>
         <button type="button" onClick={onToggleMaximize} disabled={!onToggleMaximize} aria-label={maximized ? copy.restore : copy.maximize} title={maximized ? copy.restore : copy.maximize} aria-pressed={maximized}>{maximized ? <Minimize2 size={9} /> : <Maximize2 size={9} />}</button>
       </div>
-      {titlebarContent ?? <div className={styles.title}><Folder size={13} aria-hidden="true" /><span>{titleOverride ?? (compact ? (mode === "assistant" ? copy.assistant : copy.shell) : `alexis — ${mode === "assistant" ? "assistant" : "zsh"}`)}</span></div>}
+      {titlebarContent ?? <div className={styles.title}><Folder size={13} aria-hidden="true" /><span>{titleOverride ?? (compact ? (mode === "assistant" ? copy.assistant : copy.shell) : (mode === "assistant" ? "assistant" : "zsh"))}</span></div>}
       {navInTitlebar && backToMenu && <div className={styles.titlebarNavigation} onPointerDown={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()}>{backToMenu}</div>}
     </div>}
     <div className={styles.workspace} data-terminal-content="">
+      {activeProjectId && <TerminalProjectView projectId={activeProjectId} onBack={onCloseProject} compact={compact} />}
       {!navInTitlebar && backToMenu && <div className={styles.sectionNavigation}>{backToMenu}</div>}
-      <div className={styles.scrollback} ref={scrollRef} tabIndex={0} role="region" aria-label={copy.transcript} data-carousel-scrollable="true" data-welcome-only={welcome && entries.length === 0 && !busy && !chat.error ? "true" : undefined} onScroll={event => {
+      <div className={styles.scrollback} hidden={projectOpen} ref={scrollRef} tabIndex={0} role="region" aria-label={copy.transcript} data-terminal-output="" data-carousel-scrollable="true" data-welcome-only={welcome && entries.length === 0 && !busy && !chat.error ? "true" : undefined} onScroll={event => {
         const element = event.currentTarget;
         followOutput.current = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
         if (followOutput.current) setUnread(false);
@@ -353,9 +377,6 @@ export default function ChatInterface({
               <li>3. {compact ? copy.geminiAskShort : copy.geminiAsk}<button type="button" onClick={() => execute("/help")}>/help</button>{compact ? "" : "."}</li>
             </ol>
           </div>
-          {!compact && <p className={`${styles.geminiUsing} ${styles.introControls}`} data-revealed={intro.controlsVisible}>
-            <a href="https://github.com/AlejoReyna" target="_blank" rel="noopener noreferrer">github.com/AlejoReyna</a> · <a href="https://www.linkedin.com/in/alexis-alberto-reyna-sánchez-6953102b4" target="_blank" rel="noopener noreferrer">linkedin</a> · AWS AI · AWS Cloud Practitioner
-          </p>}
         </div>}
         {welcome && !gemini && <div key={`${language}-${welcomeVersion}`} className={styles.welcome}>
           <div className={styles.welcomeBody}>
@@ -403,8 +424,8 @@ export default function ChatInterface({
         </div>}
         {canRetry && <button type="button" className={styles.retry} onClick={() => { scrollToLatest(); void chat.retry(); focusInput(false); }}>↻ {copy.retry}</button>}
       </div>
-      {unread && <button type="button" className={styles.latest} onClick={scrollToLatest}>{copy.latest}</button>}
-      <div className={styles.composer}>
+      {!projectOpen && unread && <button type="button" className={styles.latest} onClick={scrollToLatest}>{copy.latest}</button>}
+      <div className={styles.composer} hidden={projectOpen}>
         <form onSubmit={event => { event.preventDefault(); execute(input, true); }} className={styles.inputRow}>
           {prompt(true)}
           <label htmlFor={inputId} className={styles.srOnly}>{isWelcomeMenu ? invitation : copy.draft}</label>
@@ -425,9 +446,10 @@ export default function ChatInterface({
     </div>
   </>;
 
-  return <div className={[styles.root, styles[theme], variant === "card" ? styles.card : styles.panel, compact ? styles.compact : "", isSheet ? styles.mindSheet : "", className].filter(Boolean).join(" ")} data-terminal-theme={theme} data-presentation={presentation} data-mind-sheet={isSheet ? "true" : undefined} onKeyDown={event => {
+  return <div className={[styles.root, styles[theme], variant === "card" ? styles.card : styles.panel, compact ? styles.compact : "", isSheet ? styles.mindSheet : "", className].filter(Boolean).join(" ")} data-terminal-theme={theme} data-project-open={projectOpen ? "true" : undefined} data-presentation={presentation} data-mind-sheet={isSheet ? "true" : undefined} onKeyDown={event => {
     const target = event.target as HTMLElement;
     const inContact = !!contactRef.current?.contains(target);
+    if (event.key === "Escape" && activeProjectId && onCloseProject) { event.preventDefault(); event.stopPropagation(); onCloseProject(); return; }
     if (event.key === "Escape" && busy) { event.preventDefault(); event.stopPropagation(); chat.stop(); }
     if (inContact) return;
     if (event.ctrlKey && event.key.toLowerCase() === "c" && !window.getSelection()?.toString() && !(target instanceof HTMLTextAreaElement && target.selectionStart !== target.selectionEnd)) {

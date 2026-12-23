@@ -8,7 +8,7 @@ import {
   explainProjectText,
   parseToolCall,
 } from "@/lib/desktop/actions";
-import { buildAssistantSystemPrompt, findProject } from "@/lib/desktop/portfolio-content";
+import { buildAssistantSystemPrompt, findProject, groundAssistantReply } from "@/lib/desktop/portfolio-content";
 import {
   QUOTA_COOKIE,
   WINDOW_MS,
@@ -209,7 +209,7 @@ export async function POST(req: NextRequest) {
     }
 
     const res = NextResponse.json({
-      reply,
+      reply: groundAssistantReply(reply, message, language),
       actions,
       model: kimi.model,
       provider: "kimi",

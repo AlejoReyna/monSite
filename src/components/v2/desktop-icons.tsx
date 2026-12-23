@@ -11,7 +11,7 @@ import DesktopContextMenu, { type ContextMenuEntry } from "./desktop-context-men
 export type DesktopIconItem = DesktopIconMeta & {
   art: ReactNode;
   ariaLabel: string;
-  /** Link icons (the AWS badge) navigate natively instead of opening Finder. */
+  /** Link icons (the AWS badges) navigate natively instead of opening Finder. */
   href?: string;
   onOpen?: (button: HTMLButtonElement) => void;
 };

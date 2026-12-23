@@ -4,7 +4,8 @@ import OpenAI from 'openai';
 import { cookies } from 'next/headers';
 import { DEFAULT_LANGUAGE, resolveLanguage, type Language } from '@/lib/language';
 import { CONVERSATION_DIRECTION } from '@/lib/dialogue/experience';
-import { buildDirection, detectTopic, type Topic } from '@/lib/profile/direction';
+import { buildDirection, checksFigures, conversationTopic, groundingEvidence, type Topic } from '@/lib/profile/direction';
+import { createFigureGate } from '@/lib/profile/grounding';
 import { CURATED_PROJECTS } from '@/lib/desktop/portfolio-content';
 import { resolveChatProvider, type ChatProviderConfig } from '@/lib/ai/chat-provider';
 
@@ -70,17 +71,19 @@ function serializeQuota(q: Quota) {
 
 /**
  * The projects a visitor can actually open on this site, so the model never invents a route.
- * Only a turn about the projects themselves needs each summary; every other turn just needs links.
+ * A turn about the projects, or about Alexis without a clear topic, gets each summary and its tags;
+ * the other work turns get the tags, which name technologies the CV does not; personal and contact turns just get links, and conversation gets nothing to steer it back to work.
  */
 function projectCatalog(lang: Language, topic: Topic): string {
+  if (topic === 'chat') return '';
   const heading = lang === 'es'
     ? 'PROYECTOS ABIERTOS EN ESTE SITIO (usa estos enlaces, no inventes rutas):'
     : 'PROJECTS OPENABLE ON THIS SITE (use these links, never invent a route):';
-  const detailed = topic === 'projects';
+  const detailed = topic === 'projects' || topic === 'general';
+  const tagged = topic !== 'personal' && topic !== 'contact';
   const list = CURATED_PROJECTS
-    .map(project => detailed
-      ? `- ${project.title} (${project.category}) — ${project.summary[lang]} → ${project.href}`
-      : `- ${project.title} (${project.category}) → ${project.href}`)
+    .map(project => `- ${project.title} (${project.category})${detailed ? ` — ${project.summary[lang]}` : ''}`
+      + `${tagged ? ` [${project.tags.join(', ')}]` : ''} → ${project.href}`)
     .join('\n');
   return `${heading}\n${list}`;
 }
@@ -218,12 +221,32 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 6) Instrucciones del servidor: persona + foco del tema + dossier del CV + catálogo de proyectos.
-  const topic = detectTopic(lastUserTurn?.content ?? '', lang);
-  let direction = `${buildDirection(CONVERSATION_DIRECTION, lang, topic)}\n\n${projectCatalog(lang, topic)}`;
+  // 6) Instrucciones del servidor: persona + CV + foco del tema + catálogo de proyectos.
+  const visitorTurns = turns.filter(turn => turn.role === 'user').map(turn => turn.content);
+  const topic = conversationTopic(visitorTurns);
+  const catalog = projectCatalog(lang, topic);
+  let direction = `${buildDirection(CONVERSATION_DIRECTION, lang, topic)}\n\n${catalog}`.trim();
   if (userName) {
     direction += `\n\n${NAME_NOTE[lang].replace('{userName}', userName)}`;
   }
+
+  // 7) Cifras: una que no esté en el CV, en los proyectos o en lo que escribió el visitante no sale.
+  // La plática queda fuera: un chiste o el año de una película no son datos de Alexis.
+  // Los turnos del asistente llegan del navegador, así que no cuentan como evidencia.
+  const gate = !checksFigures(topic) ? null : createFigureGate(
+    `${groundingEvidence(lang)}\n${catalog}`,
+    visitorTurns.join('\n'),
+    lang,
+  );
+  const reportWithheld = () => {
+    if (gate?.withheld()) console.warn('CHAT GROUNDING: sentences withheld', { count: gate.withheld(), topic });
+  };
+  const settle = (reply: string) => {
+    if (!gate) return reply;
+    const settled = (gate.push(reply) + gate.flush()).trim();
+    reportWithheld();
+    return settled;
+  };
 
   try {
     const client = createClient(config);
@@ -241,7 +264,7 @@ export async function POST(req: NextRequest) {
     const streamRequested = wantStream === true || accept.includes('text/event-stream');
 
     if (config.api === 'chat-completions') {
-      // 7a) Kimi and other OpenAI-compatible endpoints use chat.completions
+      // 8a) Kimi and other OpenAI-compatible endpoints use chat.completions
       const kimiMessages: OpenAI.ChatCompletionMessageParam[] = [
         { role: 'system', content: direction },
         ...turns,
@@ -273,14 +296,18 @@ export async function POST(req: NextRequest) {
             const send = (payload: Record<string, unknown>) => {
               controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
             };
+            const emit = (delta: string) => {
+              if (!delta) return;
+              assembled += delta;
+              send({ type: 'delta', text: delta });
+            };
             try {
               for await (const chunk of stream) {
                 const delta = chunk.choices[0]?.delta?.content || '';
-                if (delta) {
-                  assembled += delta;
-                  send({ type: 'delta', text: delta });
-                }
+                emit(gate ? gate.push(delta) : delta);
               }
+              if (gate) emit(gate.flush());
+              reportWithheld();
               send({
                 type: 'done',
                 message: assembled || NO_CONTENT[lang],
@@ -319,20 +346,20 @@ export async function POST(req: NextRequest) {
       const completion = await client.chat.completions.create(
         kimiParams as OpenAI.ChatCompletionCreateParamsNonStreaming,
       );
-      text = completion.choices[0]?.message?.content?.trim() || NO_CONTENT[lang];
+      text = settle(completion.choices[0]?.message?.content?.trim() ?? '') || NO_CONTENT[lang];
       usage = completion.usage ?? null;
     } else {
-      // 7b) OpenAI Responses API — the persona travels as `instructions`, never inside a turn.
+      // 8b) OpenAI Responses API — the persona travels as `instructions`, never inside a turn.
       const resp = await client.responses.create({
         model: config.model,
         instructions: direction,
         input: turns,
       });
-      text = resp.output_text?.trim() || NO_CONTENT[lang];
+      text = settle(resp.output_text?.trim() ?? '') || NO_CONTENT[lang];
       usage = resp.usage ?? null;
     }
 
-    // 8) Decrementar cuota antes de responder, para que el cliente reciba el saldo real.
+    // 9) Decrementar cuota antes de responder, para que el cliente reciba el saldo real.
     if (!hasBypass) {
       quota.remaining -= 1;
     }

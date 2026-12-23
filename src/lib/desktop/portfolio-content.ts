@@ -1,5 +1,6 @@
 import { buildCvBrief, CV_ONE_LINER, HIRING, IDENTITY } from "@/lib/profile/cv";
-import { briefDetailFor, detectTopic } from "@/lib/profile/direction";
+import { briefDetailFor, checksFigures, detectTopic, GROUNDING_RULES, groundingEvidence, todayLine, topicFocus } from "@/lib/profile/direction";
+import { createFigureGate } from "@/lib/profile/grounding";
 
 export type CuratedProject = {
   id: string;
@@ -137,24 +138,37 @@ export function hiringAnswer(lang: "en" | "es"): string {
   return HIRING[lang].join(" ");
 }
 
+function projectList(lang: "en" | "es"): string {
+  return CURATED_PROJECTS.map(
+    (p) => `- ${p.id}: ${p.title} (${p.category}) — ${p.summary[lang]} [${p.tags.join(", ")}]`,
+  ).join("\n");
+}
+
 /**
  * Orbit replays this prompt on the tool follow-up, so it pays for the dossier twice per
  * question. Passing the visitor's message scales the dossier to what the question needs.
  */
 export function buildAssistantSystemPrompt(lang: "en" | "es", message = ""): string {
-  const list = CURATED_PROJECTS.map(
-    (p) => `- ${p.id}: ${p.title} (${p.category}) — ${p.summary[lang]}`,
-  ).join("\n");
   return [
     "You are Orbit, the voice assistant for Alexis Reyna's portfolio website.",
     "You are NOT Apple Siri. Never claim to be Siri or an Apple product.",
     "Keep answers brief, professional and friendly, in plain speech. Prefer the visitor's language.",
-    "Recruiters use this assistant. Every fact about Alexis's experience, employers, dates, numbers, studies or certifications must come from the dossier below; say a fact is not in his CV rather than guessing.",
+    "Recruiters use this assistant. Every fact about Alexis's experience, employers, dates, numbers, studies or certifications must come from what you know about him below. You can also talk about anything else.",
     `Never quote a salary or rate, never accept an interview and never commit to a start date. Send those to ${IDENTITY.email}.`,
     "You may only use the provided tools for side effects. Never invent credentials or private data.",
-    "Projects:\n" + list,
-    buildCvBrief(lang, message ? briefDetailFor(detectTopic(message, lang)) : "full"),
+    GROUNDING_RULES,
+    "Projects:\n" + projectList(lang),
+    buildCvBrief(lang, message ? briefDetailFor(detectTopic(message)) : "full"),
+    todayLine(lang),
+    ...(message && detectTopic(message) === "chat" ? [topicFocus("chat")] : []),
   ].join("\n");
+}
+
+/** The same figure check as the terminal chat, for a reply that arrives whole. */
+export function groundAssistantReply(reply: string, message: string, lang: "en" | "es"): string {
+  if (!checksFigures(detectTopic(message))) return reply;
+  const gate = createFigureGate(`${groundingEvidence(lang)}\n${projectList(lang)}`, message, lang);
+  return (gate.push(reply) + gate.flush()).trim();
 }
 
 /* ── Case studies ──────────────────────────────────────────────────────────
