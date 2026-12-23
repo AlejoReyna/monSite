@@ -2,7 +2,9 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import ChatInterface from "@/components/chat-interface";
+import TerminalTitle from "@/components/terminal-title";
 import { useLanguage } from "@/components/lang-context";
+import { getProjectTitle } from "@/lib/desktop/project-details";
 import MobileCoffeeAnimation from "./mobile-coffee-animation";
 import styles from "./mobile-mac-stage.module.css";
 import appearance from "./terminal-appearance.module.css";
@@ -14,6 +16,9 @@ type MobileMacStageProps = {
   terminalIds: number[];
   activeTerminalId: number | null;
   minimizedTerminalIds: number[];
+  activeProjectId?: string | null;
+  onOpenProject?: (projectId: string) => void;
+  onCloseProject?: () => void;
   onFocusTerminal: (id: number) => void;
   onCloseTerminal: (id: number) => void;
   onMinimizeTerminal: (id: number) => void;
@@ -27,6 +32,9 @@ export default function MobileMacStage({
   terminalIds,
   activeTerminalId,
   minimizedTerminalIds,
+  activeProjectId = null,
+  onOpenProject,
+  onCloseProject,
   onFocusTerminal,
   onCloseTerminal,
   onMinimizeTerminal,
@@ -35,6 +43,7 @@ export default function MobileMacStage({
   const [active, setActive] = useState(false);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
   const [viewport, setViewport] = useState({ height: 0, bottom: 0 });
+  const projectTitle = activeProjectId ? getProjectTitle(activeProjectId) : null;
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 1023px)");
@@ -78,6 +87,7 @@ export default function MobileMacStage({
         className={styles.terminal}
         hidden={!open}
         data-expanded={activeTerminalId !== null && expandedIds.includes(activeTerminalId)}
+        data-project-open={activeProjectId ? "true" : undefined}
         data-keyboard={viewport.bottom > 100}
       >
         {active && <>
@@ -88,8 +98,11 @@ export default function MobileMacStage({
               compact
               theme={theme}
               variant="panel"
+              activeProjectId={activeProjectId}
+              onOpenProject={onOpenProject}
+              onCloseProject={onCloseProject}
               titlebarContent={theme === "gemini" && terminalIds.length === 1
-                ? <span className={styles.singleTitle}>alexis — zsh</span>
+                ? <TerminalTitle className={styles.singleTitle} suffix={projectTitle ? ` · ${projectTitle}` : ""} />
                 : terminalHeader}
               className="!w-full !h-full max-w-none"
               onClose={() => {

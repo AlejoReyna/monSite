@@ -26,8 +26,20 @@ function load(path, imports = {}, globals = {}) {
 const commands = load('src/lib/terminal/commands.ts');
 const sessions = load('src/lib/terminal/sessions.ts');
 const stream = load('src/lib/dialogue/stream.ts');
+const { terminalGrid } = load('src/lib/terminal/grid.ts');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const jsonReply = text => Response.json({ message: text, model: 'test-model' });
+
+test('the title counts the whole columns and rows that fit, and follows the window', () => {
+  const cell = { cellWidth: 8.4287, cellHeight: 22.4 };
+  const size = (width, height) => { const grid = terminalGrid({ width, height, ...cell }); return grid && `${grid.columns}×${grid.rows}`; };
+  assert.equal(size(80 * 8.4287, 24 * 22.4), '80×24');
+  assert.equal(size(80 * 8.4287 - 1, 24 * 22.4 - 1), '79×23');
+  assert.equal(size(488, 434), '57×19');
+  assert.equal(size(3, 3), '1×1');
+  assert.equal(size(0, 0), null); // minimized: the title keeps its last size
+  assert.equal(terminalGrid({ width: 100, height: 100, cellWidth: 0, cellHeight: NaN }), null);
+});
 
 test('only one terminal can be opened; launch restores it and close permits reopening', () => {
   let state = sessions.initialTerminalSessions;

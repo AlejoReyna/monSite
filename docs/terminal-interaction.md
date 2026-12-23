@@ -11,8 +11,11 @@ model names, or progress percentages are fabricated.
 - The welcome menu shows Projects and About in the top row, with Contact centered
   below them, without visible number labels. These three destinations are usable by pointer, keyboard, or numbers 1–3.
   The AI assistant remains available through `/ai` or an ordinary question.
-- GitHub and LinkedIn icons below the welcome subtitle's divider link to Alexis's
-  social profiles. The welcome input shows the fixed soft gray invitation “O habla
+- The title reads `zsh — 100×54`: the columns and rows of text that fit in the
+  window, measured from its real font (`terminal-title.tsx`, `lib/terminal/grid.ts`)
+  and updated while it is resized. Minimizing keeps the last size.
+- GitHub and LinkedIn live in the Dock, not in the terminal. On phones narrower
+  than 480px the Dock has no room for LinkedIn and hides it. The welcome input shows the fixed soft gray invitation “O habla
   con mi asistente de IA :)” (with English copy when selected), typed character
   by character after all three menu buttons appear. It disappears while the
   visitor writes and is never submitted as an input value. Reduced motion shows
