@@ -223,7 +223,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     architecture: [
       [n("Web chat", "Chat web"), n("CLI · Claude Code", "CLI · Claude Code"), n("Desktop app", "App de escritorio", t("Tauri 2 · Rust", "Tauri 2 · Rust"))],
       [n("API · Lightsail", "API · Lightsail", t("PostgreSQL · SES", "PostgreSQL · SES"), true)],
-      [n("vLLM · Gemma 4 26B", "vLLM · Gemma 4 26B", t("Cloud Run · RTX PRO 6000", "Cloud Run · RTX PRO 6000")), n("vLLM · Qwen3.6 35B", "vLLM · Qwen3.6 35B", t("EC2 · L40S", "EC2 · L40S"))],
+      [n("vLLM · Gemma 4 26B", "vLLM · Gemma 4 26B", t("Cloud Run · RTX PRO 6000", "Cloud Run · RTX PRO 6000"))],
       [n("CoDi", "CoDi", t("signed webhook", "webhook firmado"))],
     ],
     results: [
