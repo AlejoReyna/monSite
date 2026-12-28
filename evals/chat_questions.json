@@ -34,10 +34,10 @@
     {"id": "kb-23", "category": "kb", "language": "en", "question": "whats ai penguins", "facts": ["Raspberry Pi"], "expected": "Self-hosted Club Penguin world with AI penguins on a Raspberry Pi."},
     {"id": "kb-24", "category": "kb", "language": "en", "question": "que hiciste con aws", "facts": ["CloudFront, ElastiCache and CodeDeploy", "Atlantic.net"], "expected": "Administró AWS y migró a Atlantic.net, contestado en español."},
 
-    {"id": "site-01", "category": "kb", "language": "es", "question": "Cuéntame tu experiencia en pagos", "facts": ["CLABE de STP", "Truora"], "expected": "Stripe, STP/SPEI, Inverpay, webhooks."},
+    {"id": "site-01", "category": "kb", "language": "es", "question": "¿Cómo sirve Clabe402 los modelos abiertos?", "facts": ["vLLM", "GCP Cloud Run"], "expected": "vLLM en GPUs en la nube, detrás de una API compatible con OpenAI."},
     {"id": "site-02", "category": "kb", "language": "es", "question": "¿De qué eras responsable en Inverater?", "facts": ["contextManagement", "57.5%"], "expected": "Desarrollo full-stack y DevOps."},
     {"id": "site-03", "category": "kb", "language": "es", "question": "¿Estás abierto a nuevas oportunidades?", "facts": ["Está buscando activamente"], "expected": "Sí, disponible para conversar ya."},
-    {"id": "site-04", "category": "kb", "language": "en", "question": "Walk me through your payments experience", "facts": ["STP CLABE", "Truora"], "expected": "Stripe, STP/SPEI, Inverpay, webhooks."},
+    {"id": "site-04", "category": "kb", "language": "en", "question": "How does Clabe402 serve open models?", "facts": ["vLLM", "GCP Cloud Run"], "expected": "vLLM on cloud GPUs, behind an OpenAI-compatible API."},
     {"id": "site-05", "category": "kb", "language": "en", "question": "What did you own at Inverater?", "facts": ["contextManagement", "57.5%"], "expected": "Full-stack development and DevOps work."},
     {"id": "site-06", "category": "kb", "language": "en", "question": "Are you open to new roles?", "facts": ["actively looking"], "expected": "Yes, available to talk now."},
 

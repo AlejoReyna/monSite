@@ -11,7 +11,41 @@ export type CuratedProject = {
   href: string;
 };
 
+/** In the order every list shows them: AI and infrastructure first, client work last. */
 export const CURATED_PROJECTS: CuratedProject[] = [
+  {
+    id: "clabe402",
+    title: "Clabe402",
+    category: "AI / Inference platform",
+    tags: ["vLLM", "OpenAI-compatible API", "TypeScript", "AWS", "Google Cloud", "CoDi"],
+    href: "https://www.clabe402.xyz",
+    summary: {
+      en: "OpenAI-compatible inference API that serves open-weight models with vLLM on cloud GPUs and charges a prepaid balance in Mexican pesos through CoDi.",
+      es: "API de inferencia compatible con OpenAI que sirve modelos de pesos abiertos con vLLM en GPUs en la nube y cobra un saldo prepagado en pesos con CoDi.",
+    },
+  },
+  {
+    id: "aipenguins",
+    title: "AI Penguins",
+    category: "AI agents / Kubernetes",
+    tags: ["Python", "LangGraph", "RAG", "K3s", "Terraform"],
+    href: "https://aipenguins.xyz",
+    summary: {
+      en: "LLM agents that talk with real players on a public Club Penguin server, with RAG, an evaluation suite and K3s on a Raspberry Pi.",
+      es: "Agentes con LLM que platican con jugadores reales en un servidor público de Club Penguin, con RAG, una suite de evaluación y K3s en una Raspberry Pi.",
+    },
+  },
+  {
+    id: "cards402",
+    title: "Cards402",
+    category: "Shopify / Gift cards",
+    tags: ["Shopify", "CoDi", "pey", "AWS", "Python"],
+    href: "https://cards402.xyz",
+    summary: {
+      en: "Batch Shopify gift cards for Mexican stores, paid with a single CoDi push via pey and delivered over WhatsApp.",
+      es: "Tarjetas de regalo de Shopify en lote para tiendas mexicanas, pagadas con un solo push CoDi vía pey y entregadas por WhatsApp.",
+    },
+  },
   {
     id: "inverater",
     title: "Inverater",
@@ -21,50 +55,6 @@ export const CURATED_PROJECTS: CuratedProject[] = [
     summary: {
       en: "Real-estate investing platform. Stripe and STP/SPEI payment flows, Rails to Go migration, white-label context and the infrastructure behind it.",
       es: "Plataforma de inversión inmobiliaria. Flujos de pago con Stripe y STP/SPEI, migración de Rails a Go, contexto multimarca y la infraestructura que lo sostiene.",
-    },
-  },
-  {
-    id: "plebes",
-    title: "Plebes DAO",
-    category: "Community / Web3",
-    tags: ["ICP", "Motoko", "Figma", "UI/UX"],
-    href: "https://plebes.xyz",
-    summary: {
-      en: "Community-driven DAO on Internet Computer. Design, branding and UX from scratch.",
-      es: "DAO en Internet Computer. Diseño, branding y UX desde cero.",
-    },
-  },
-  {
-    id: "cafeteria",
-    title: "Artisanal Brew",
-    category: "Coffee / Web3",
-    tags: ["Blazor", ".NET", "Solidity", "PostgreSQL"],
-    href: "https://cafe.alexisrs.dev",
-    summary: {
-      en: "Pixel-art coffee store on ASP.NET Core and Blazor, with test payments on Ethereum Sepolia and ERC-20 / ERC-4626 contracts.",
-      es: "Tienda de café con pixel art en ASP.NET Core y Blazor, con pagos de prueba en Ethereum Sepolia y contratos ERC-20 / ERC-4626.",
-    },
-  },
-  {
-    id: "wedding",
-    title: "Andrea & Aldo",
-    category: "Wedding / Interactive",
-    tags: ["Next.js", "Google Maps", "Framer Motion"],
-    href: "/weddings/andrea",
-    summary: {
-      en: "Interactive wedding invitation with RSVP, schedule and maps.",
-      es: "Invitación de boda interactiva con RSVP, itinerario y mapas.",
-    },
-  },
-  {
-    id: "wedding-cindy",
-    title: "Cindy & Jorge",
-    category: "Wedding / Interactive",
-    tags: ["Next.js", "3D Gallery", "Google Maps", "Framer Motion"],
-    href: "/weddings/cindy",
-    summary: {
-      en: "Immersive wedding invitation with animated storytelling, a 3D gallery, itinerary, maps and RSVP.",
-      es: "Invitación de boda inmersiva con narrativa animada, galería 3D, itinerario, mapas y RSVP.",
     },
   },
   {
@@ -79,6 +69,17 @@ export const CURATED_PROJECTS: CuratedProject[] = [
     },
   },
   {
+    id: "cafeteria",
+    title: "Artisanal Brew",
+    category: "Coffee / Web3",
+    tags: ["Blazor", ".NET", "Solidity", "PostgreSQL"],
+    href: "https://cafe.alexisrs.dev",
+    summary: {
+      en: "Pixel-art coffee store on ASP.NET Core and Blazor, with test payments on Ethereum Sepolia and ERC-20 / ERC-4626 contracts.",
+      es: "Tienda de café con pixel art en ASP.NET Core y Blazor, con pagos de prueba en Ethereum Sepolia y contratos ERC-20 / ERC-4626.",
+    },
+  },
+  {
     id: "monetta",
     title: "Monetta",
     category: "E-commerce / Mobile app",
@@ -90,36 +91,36 @@ export const CURATED_PROJECTS: CuratedProject[] = [
     },
   },
   {
-    id: "aipenguins",
-    title: "AI Penguins",
-    category: "Club Penguin / AI world",
-    tags: ["Docker", "Raspberry Pi", "K3s", "AI bots"],
-    href: "https://aipenguins.xyz",
+    id: "plebes",
+    title: "Plebes DAO",
+    category: "Community / Web3",
+    tags: ["ICP", "Motoko", "Figma", "UI/UX"],
+    href: "https://plebes.xyz",
     summary: {
-      en: "Self-hosted Club Penguin world with AI-driven penguins, running on a Raspberry Pi.",
-      es: "Mundo de Club Penguin autohospedado con pingüinos impulsados por IA, corriendo en una Raspberry Pi.",
+      en: "Community-driven DAO on Internet Computer. Design, branding and UX from scratch.",
+      es: "DAO en Internet Computer. Diseño, branding y UX desde cero.",
     },
   },
   {
-    id: "clabe402",
-    title: "Clabe402",
-    category: "AI / Inference credits",
-    tags: ["CoDi", "OpenAI-compatible API", "vLLM", "TypeScript"],
-    href: "https://www.clabe402.xyz",
+    id: "wedding-cindy",
+    title: "Cindy & Jorge",
+    category: "Wedding / Interactive",
+    tags: ["Next.js", "3D Gallery", "Google Maps", "Framer Motion"],
+    href: "/weddings/cindy",
     summary: {
-      en: "AI inference credits in Mexican pesos, topped up with CoDi, through an OpenAI-compatible API.",
-      es: "Créditos de inferencia de IA en pesos mexicanos, recargados con CoDi, vía una API compatible con OpenAI.",
+      en: "Immersive wedding invitation with animated storytelling, a 3D gallery, itinerary, maps and RSVP.",
+      es: "Invitación de boda inmersiva con narrativa animada, galería 3D, itinerario, mapas y RSVP.",
     },
   },
   {
-    id: "cards402",
-    title: "Cards402",
-    category: "Shopify / Gift cards",
-    tags: ["Shopify", "CoDi", "pey", "AWS", "Python"],
-    href: "https://cards402.xyz",
+    id: "wedding",
+    title: "Andrea & Aldo",
+    category: "Wedding / Interactive",
+    tags: ["Next.js", "Google Maps", "Framer Motion"],
+    href: "/weddings/andrea",
     summary: {
-      en: "Batch Shopify gift cards for Mexican stores, paid with a single CoDi push via pey and delivered over WhatsApp.",
-      es: "Tarjetas de regalo de Shopify en lote para tiendas mexicanas, pagadas con un solo push CoDi vía pey y entregadas por WhatsApp.",
+      en: "Interactive wedding invitation with RSVP, schedule and maps.",
+      es: "Invitación de boda interactiva con RSVP, itinerario y mapas.",
     },
   },
 ];
@@ -210,17 +211,17 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     tagline: t("Pay-as-you-go AI inference with CoDi top-ups", "Inferencia de IA de prepago con recargas por CoDi"),
     role: t("Built and operate", "Lo construí y lo opero"),
     when: t("Hackathon México 2026", "Hackathon México 2026"),
-    stack: ["TypeScript", "vLLM", "PostgreSQL", "AWS", "Google Cloud", "CoDi"],
+    stack: ["TypeScript", "vLLM", "PostgreSQL", "Rust", "AWS", "Google Cloud", "CoDi"],
     problem: t(
       "Developers in Mexico pay for LLM APIs in dollars, with a card. Clabe402 serves open-weight models and charges a prepaid balance in pesos, topped up with CoDi.",
       "En México los desarrolladores pagan las APIs de LLM en dólares y con tarjeta. Clabe402 sirve modelos de pesos abiertos y cobra un saldo prepagado en pesos, que se recarga con CoDi.",
     ),
     built: t(
-      "An OpenAI-compatible API, a web chat and a CLI on npm for coding agents such as Claude Code. Webhooks are verified and credited in one PostgreSQL transaction keyed by the payment ID.",
-      "Una API compatible con OpenAI, un chat web y un CLI en npm para agentes de código como Claude Code. Los webhooks se verifican y se acreditan en una sola transacción de PostgreSQL ligada al ID del pago.",
+      "An OpenAI-compatible API, a web chat, a CLI on npm for coding agents such as Claude Code, and a desktop app in Tauri 2 and Rust. Webhooks are verified and credited in one PostgreSQL transaction keyed by the payment ID.",
+      "Una API compatible con OpenAI, un chat web, un CLI en npm para agentes de código como Claude Code y una app de escritorio en Tauri 2 y Rust. Los webhooks se verifican y se acreditan en una sola transacción de PostgreSQL ligada al ID del pago.",
     ),
     architecture: [
-      [n("Web chat", "Chat web"), n("CLI · Claude Code", "CLI · Claude Code")],
+      [n("Web chat", "Chat web"), n("CLI · Claude Code", "CLI · Claude Code"), n("Desktop app", "App de escritorio", t("Tauri 2 · Rust", "Tauri 2 · Rust"))],
       [n("API · Lightsail", "API · Lightsail", t("PostgreSQL · SES", "PostgreSQL · SES"), true)],
       [n("vLLM · Gemma 4 26B", "vLLM · Gemma 4 26B", t("Cloud Run · RTX PRO 6000", "Cloud Run · RTX PRO 6000")), n("vLLM · Qwen3.6 35B", "vLLM · Qwen3.6 35B", t("EC2 · L40S", "EC2 · L40S"))],
       [n("CoDi", "CoDi", t("signed webhook", "webhook firmado"))],
@@ -230,7 +231,10 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { big: t("No double credits", "Sin abonos dobles"), small: t("Retries are safe: each payment ID credits once.", "Los reintentos son seguros: cada ID de pago se acredita una vez.") },
       { big: t("Cost guardrails", "Controles de costo"), small: t("Usage metering, idle GPU shutdown and a budget-triggered stop.", "Medición de uso, apagado de la GPU inactiva y paro automático por presupuesto.") },
     ],
-    links: [{ label: t("Open the site", "Abrir el sitio"), href: "https://www.clabe402.xyz/" }],
+    links: [
+      { label: t("Open the site", "Abrir el sitio"), href: "https://www.clabe402.xyz/" },
+      { label: t("View the repo", "Ver el repo"), href: "https://github.com/AlejoReyna/CLABE402" },
+    ],
   },
   cards402: {
     group: "ai",
@@ -258,36 +262,40 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { big: t("Customer approves payment", "El cliente aprueba el pago"), small: t("In their own banking app, through CoDi push.", "En su propia app bancaria, con CoDi.") },
       { big: t("Three isolated environments", "Tres entornos aislados"), small: t("Simulation, staging and production, defined with AWS CDK.", "Simulación, staging y producción, definidos con AWS CDK.") },
     ],
-    links: [{ label: t("Open the site", "Abrir el sitio"), href: "https://cards402.xyz/" }],
+    links: [
+      { label: t("Open the site", "Abrir el sitio"), href: "https://cards402.xyz/" },
+      { label: t("View the repo", "Ver el repo"), href: "https://github.com/AlejoReyna/CARDS402" },
+    ],
   },
   aipenguins: {
     group: "ai",
     icon: "/desktop-icons/ai-penguins.webp",
     tagline: t("LLM agents in a public Club Penguin server", "Agentes con LLM en un servidor público de Club Penguin"),
     role: t("Built and run it", "Lo construí y lo opero"),
-    stack: ["Python", "asyncio", "Kimi K2.6", "K3s", "Terraform", "Prometheus", "Grafana"],
+    stack: ["Python", "LangGraph", "RAG", "FastAPI", "DeepEval", "Kimi K2.6", "K3s", "Terraform", "Prometheus", "Grafana"],
     problem: t(
       "LLM agents that talk with real players have to stay safe and cheap, and keep working when the model fails.",
       "Los agentes con LLM que platican con jugadores reales tienen que ser seguros y baratos, y seguir funcionando cuando el modelo falla.",
     ),
     built: t(
-      "A public game server where Python agents join as players and talk through the Moonshot Kimi K2.6 LLM, plus a puffle in the igloo chat that replies with ChatGPT.",
-      "Un servidor de juego público donde agentes en Python entran como jugadores y platican con el LLM Kimi K2.6 de Moonshot, más un puffle en el chat del iglú que responde con ChatGPT.",
+      "A public game server where Python agents join as players and talk through the Moonshot Kimi K2.6 LLM, behind a FastAPI gateway with structured outputs. A 7-node LangGraph and RAG pipeline looks up context with local embeddings, and a puffle in the igloo chat replies with ChatGPT.",
+      "Un servidor de juego público donde agentes en Python entran como jugadores y platican con el LLM Kimi K2.6 de Moonshot, detrás de un gateway en FastAPI con salidas estructuradas. Un flujo de LangGraph y RAG de 7 nodos busca contexto con embeddings locales, y un puffle en el chat del iglú responde con ChatGPT.",
     ),
     architecture: [
       [n("Players", "Jugadores", t("browser", "navegador"))],
       [n("Game server · K3s", "Servidor de juego · K3s", t("Raspberry Pi 5", "Raspberry Pi 5"), true)],
-      [n("Python agents", "Agentes en Python", t("asyncio · local rules", "asyncio · reglas locales")), n("Puffle broker", "Broker del puffle", t("async", "asíncrono"))],
+      [n("Python agents", "Agentes en Python", t("asyncio · local rules", "asyncio · reglas locales")), n("LangGraph · RAG", "LangGraph · RAG", t("local embeddings", "embeddings locales")), n("Puffle broker", "Broker del puffle", t("async", "asíncrono"))],
       [n("Kimi K2.6", "Kimi K2.6"), n("ChatGPT", "ChatGPT")],
     ],
     results: [
-      { big: t("Capped model spend", "Gasto del modelo limitado"), small: t("A budget caps calls to the model.", "Un presupuesto limita las llamadas al modelo.") },
-      { big: t("Works when the model fails", "Funciona aunque falle el modelo"), small: t("Local fallback replies cover model failures.", "Respuestas locales de respaldo cubren las fallas del modelo.") },
+      { big: t("56 evaluation cases", "56 casos de evaluación"), small: t("Router precision of 0.95, hit@3 of 0.75, and 8 of 8 injection attempts refused.", "Precisión del router de 0.95, hit@3 de 0.75 y 8 de 8 intentos de inyección rechazados.") },
+      { big: t("Works when the model fails", "Funciona aunque falle el modelo"), small: t("Local fallback replies cover failures, and a daily budget caps model calls.", "Respuestas locales de respaldo cubren las fallas, y un presupuesto diario limita las llamadas al modelo.") },
       { big: t("Observed and documented", "Monitoreado y documentado"), small: t("Prometheus and Grafana, plus architecture and operations docs.", "Prometheus y Grafana, más documentación de arquitectura y operación.") },
     ],
     links: [
       { label: t("Open the site", "Abrir el sitio"), href: "https://www.aipenguins.xyz/" },
       { label: t("Read the docs", "Leer la documentación"), href: "https://docs.aipenguins.xyz/" },
+      { label: t("View the repo", "Ver el repo"), href: "https://github.com/AlejoReyna/AIPenguins" },
     ],
   },
   cafeteria: {

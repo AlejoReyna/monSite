@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/components/lang-context";
 import { NavigationProvider } from "@/contexts/navigation-context";
 import { getRequestLanguage } from "@/lib/request-language";
 import { isGameBoyHost } from "@/lib/gameboy/site";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site-copy";
 // Function to generate iOS meta tags for status bar styling
 function generateiOSMetaTags() {
   return {
@@ -59,41 +60,26 @@ const spaceMono = Space_Mono({
 const SITE_URL = "https://alexisrs.dev";
 const OG_IMAGE = "/og-image.png";
 
-const baseMetadata: Metadata = {
-  title: "Alexis Reyna — Fullstack Developer",
-  description:
-    "Fullstack Developer building modern, fast, and accessible web experiences with React, Next.js, TypeScript, Node.js and AI.",
-  metadataBase: new URL(SITE_URL),
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "/",
-    siteName: "Alexis Reyna",
-    title: "Alexis Reyna — Fullstack Developer",
-    description:
-      "Fullstack Developer building modern, fast, and accessible web experiences with React, Next.js, TypeScript, Node.js and AI.",
-    images: [
-      {
-        url: OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: "Alexis Reyna — Fullstack Developer portfolio preview",
-      },
-    ],
-  },
-  other: generateiOSMetaTags(),
-};
-
 export async function generateMetadata(): Promise<Metadata> {
   const language = await getRequestLanguage();
-  const title = language === "es" ? "Alexis Reyna — Desarrollador Full-stack" : "Alexis Reyna — Full-stack Developer";
-  const description = language === "es"
-    ? "Desarrollador full-stack de experiencias web modernas, rápidas y accesibles con React, Next.js, TypeScript, Node.js e IA."
-    : baseMetadata.description;
-  return { ...baseMetadata, title, description, openGraph: { ...baseMetadata.openGraph, title, description: description ?? undefined, locale: language === "es" ? "es_MX" : "en_US" } };
+  const title = SITE_TITLE[language];
+  const description = SITE_DESCRIPTION[language];
+  return {
+    title,
+    description,
+    metadataBase: new URL(SITE_URL),
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      locale: language === "es" ? "es_MX" : "en_US",
+      url: "/",
+      siteName: "Alexis Reyna",
+      title,
+      description,
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: title }],
+    },
+    other: generateiOSMetaTags(),
+  };
 }
 
 export const viewport: Viewport = {

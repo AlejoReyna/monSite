@@ -232,11 +232,11 @@ export const PROJECT_DETAILS: ProjectDetail[] = [
   {
     id: "aipenguins",
     title: "AI Penguins",
-    category: "Club Penguin / AI world",
+    category: "AI agents / Kubernetes",
     color: "#63b3ed",
     image: "/ai-penguins-cover.webp",
     containImage: true,
-    tags: ["Docker", "Raspberry Pi", "K3s", "AI bots"],
+    tags: ["Python", "LangGraph", "RAG", "K3s", "Terraform"],
     href: "https://aipenguins.xyz",
     description: {
       en: "A self-hosted Club Penguin world with AI-driven penguins, running on a Raspberry Pi.",
@@ -246,7 +246,7 @@ export const PROJECT_DETAILS: ProjectDetail[] = [
   {
     id: "clabe402",
     title: "Clabe402",
-    category: "AI / Inference credits",
+    category: "AI / Inference platform",
     color: "#c9a227",
     image: "/clabe402-cover.webp",
     containImage: false,
@@ -352,7 +352,7 @@ export const CV_APP = {
 };
 
 export const DESKTOP_ITEMS = [...PROJECT_DETAILS.map(item => item.id), MONETTA_DETAIL.id, GAMEBOY_APP.id, "aws-ai", "aws-cloud"];
-export const DESKTOP_ORDER = ["plebes", "cafeteria", "wedding-cindy", "nonamedbot", "clabe402", "cards402", "gameboy", "aws-ai", "inverater", "wedding", "aipenguins", "monetta", "aws-cloud"];
+export const DESKTOP_ORDER = ["clabe402", "aipenguins", "cards402", "inverater", "nonamedbot", "cafeteria", "monetta", "plebes", "gameboy", "aws-ai", "wedding-cindy", "wedding", "aws-cloud"];
 
 export function findProjectDetail(id: string): ProjectDetail | undefined {
   return PROJECT_DETAILS.find(item => item.id === id);

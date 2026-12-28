@@ -1,9 +1,10 @@
-import { cookies } from "next/headers";
-import { LANGUAGE_COOKIE, resolveLanguage } from "./language";
+import { cookies, headers } from "next/headers";
+import { COUNTRY_HEADER, LANGUAGE_COOKIE, languageForVisitor } from "./language";
 import { translateText, translateContent } from "./locale-copy";
 
 export async function getRequestLanguage() {
-  return resolveLanguage((await cookies()).get(LANGUAGE_COOKIE)?.value);
+  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
+  return languageForVisitor(cookieStore.get(LANGUAGE_COOKIE)?.value, requestHeaders.get(COUNTRY_HEADER));
 }
 
 export async function getCopy() {

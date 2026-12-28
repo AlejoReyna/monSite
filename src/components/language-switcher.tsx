@@ -43,11 +43,19 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
 type LanguageSwitcherProps = {
   className?: string;
   size?: "sm" | "md";
+  /** The background it sits on: white text on the site's dark surfaces, dark text on a light page such as /cv. */
+  surface?: "dark" | "light";
 };
 
-export default function LanguageSwitcher({ className = "", size = "md" }: LanguageSwitcherProps) {
+const SURFACES = {
+  dark: { label: "rgba(255,255,255,0.4)", active: "text-white", idle: "text-white/50 hover:text-white" },
+  light: { label: "#55505e", active: "text-[#17151c]", idle: "text-[#55505e] hover:text-[#17151c]" },
+};
+
+export default function LanguageSwitcher({ className = "", size = "md", surface = "dark" }: LanguageSwitcherProps) {
   const copyText = useCopy();
   const { language, setLanguage } = useLanguage();
+  const colors = SURFACES[surface];
 
   const sizeClasses =
     size === "sm"
@@ -61,7 +69,7 @@ export default function LanguageSwitcher({ className = "", size = "md" }: Langua
       aria-label={copyText("Language switcher")}
     >
       <span style={{
-        color: "rgba(255,255,255,0.4)",
+        color: colors.label,
         letterSpacing: "0.2em",
         textTransform: "uppercase",
         fontFamily: "var(--font-space-mono, ui-monospace, monospace)"
@@ -77,9 +85,7 @@ export default function LanguageSwitcher({ className = "", size = "md" }: Langua
             title={copyText(option.title)}
             aria-pressed={isActive}
             className={`transition-colors duration-200 uppercase font-mono ${
-              isActive
-                ? "text-white font-bold"
-                : "text-white/50 hover:text-white"
+              isActive ? `${colors.active} font-bold` : colors.idle
             }`}
           >
             {copyText(option.label)}

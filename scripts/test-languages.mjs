@@ -34,7 +34,7 @@ function loader(overrides = {}) {
   return load;
 }
 const load = loader();
-const { resolveLanguage, isLanguage, LANGUAGES, DEFAULT_LANGUAGE } = load('src/lib/language.ts');
+const { resolveLanguage, isLanguage, languageForCountry, languageForVisitor, LANGUAGES, DEFAULT_LANGUAGE, COUNTRY_HEADER } = load('src/lib/language.ts');
 const { translateText, translateContent } = load('src/lib/locale-copy.ts');
 
 test('only English and Spanish are supported; old and invalid preferences fall back to Spanish', () => {
@@ -48,13 +48,34 @@ test('only English and Spanish are supported; old and invalid preferences fall b
   }
 });
 
-test('server pages use the same locale normalization for persisted cookies', async () => {
-  for (const value of ['es', 'en', 'zh', undefined]) {
-    const server = loader({ 'next/headers': { cookies: async () => ({ get: () => value ? { value } : undefined }) } });
+test('the country picks Spanish for Spanish-speaking countries and English everywhere else', () => {
+  for (const country of ['MX', 'ES', 'AR', 'CO', 'CL', 'PE', 'PR', 'GQ', 'mx', ' MX ']) assert.equal(languageForCountry(country), 'es', country);
+  // Tor and unknown networks report T1 and XX: a real answer that is not a Spanish-speaking country.
+  for (const country of ['US', 'CA', 'GB', 'DE', 'BR', 'PT', 'PH', 'BZ', 'XX', 'T1']) assert.equal(languageForCountry(country), 'en', country);
+  for (const country of [undefined, null, '', '  ']) assert.equal(languageForCountry(country), DEFAULT_LANGUAGE);
+});
+
+test('a language the visitor picked wins over their country', () => {
+  assert.equal(languageForVisitor('es', 'US'), 'es');
+  assert.equal(languageForVisitor('en', 'MX'), 'en');
+  for (const stale of ['zh', '', undefined]) {
+    assert.equal(languageForVisitor(stale, 'US'), 'en');
+    assert.equal(languageForVisitor(stale, 'MX'), 'es');
+  }
+});
+
+test('server pages read the saved choice first and the country second', async () => {
+  for (const [value, country, expected] of [
+    ['es', undefined, 'es'], ['en', undefined, 'en'], ['zh', undefined, 'es'], [undefined, undefined, 'es'],
+    [undefined, 'US', 'en'], [undefined, 'MX', 'es'], ['es', 'US', 'es'], ['en', 'MX', 'en'], ['zh', 'US', 'en'],
+  ]) {
+    const server = loader({ 'next/headers': {
+      cookies: async () => ({ get: () => value ? { value } : undefined }),
+      headers: async () => new Headers(country ? { [COUNTRY_HEADER]: country } : {}),
+    } });
     const { getRequestLanguage, getCopy } = server('src/lib/request-language.ts');
-    const language = value === 'en' ? 'en' : 'es';
-    assert.equal(await getRequestLanguage(), language);
-    assert.equal((await getCopy())('Page not found'), language === 'es' ? 'Página no encontrada' : 'Page not found');
+    assert.equal(await getRequestLanguage(), expected, `${value} from ${country}`);
+    assert.equal((await getCopy())('Page not found'), expected === 'es' ? 'Página no encontrada' : 'Page not found');
   }
 });
 
