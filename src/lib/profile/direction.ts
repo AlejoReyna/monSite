@@ -79,7 +79,7 @@ const KEYWORDS: Record<Language, Record<NamedTopic, string[]>> = {
       "curriculum", "currículum", "entrevista", "referencias", "por qué dejaste", "buscando",
       "tiempo completo", "contrato", "freelance", "zona horaria", "trabajas actualmente", "empleo",
       "cobras", "cobrar", "cuánto ganas", "quieres ganar", "cuánto pides", "chamba", "en que trabajas",
-      "en q trabajas", "saliste de", "renunciaste", "te corrieron", "despidieron", "puedes empezar", "ofrecemos",
+      "en q trabajas", "saliste de", "renunciaste", "te corrieron", "despidieron", "puedes empezar", "ofrecemos", "nuevas oportunidades",
     ],
     experience: [
       "inverater", "inverpay", "plebes", "dfinity", "icp", "swapzone", "icpswap", "ckbtc",

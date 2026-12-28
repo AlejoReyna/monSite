@@ -1,4 +1,4 @@
-/* /cv: black on white, one reading column, coral only for links and the download button. */
+/* /cv and /nous: black on white, one reading column, coral only for links and the download button. */
 .page {
   --ink: #17151c;
   --soft: #55505e;
@@ -30,7 +30,8 @@
 .entryHead h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; }
 .org { font-weight: 800; }
 .meta { margin: 0; color: var(--soft); font-size: 14px; }
-.entry ul { margin: 8px 0 0; padding-left: 1.1em; }
+.entryLinks { display: flex; gap: 14px; margin: 0; font-size: 14px; }
+.entry ul { margin: 8px 0 0; padding-left: 1.1em; list-style: disc; }
 .entry li + li { margin-top: 4px; }
 .skills { display: grid; gap: 8px; margin: 0; }
 .skills div { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); gap: 4px 16px; }

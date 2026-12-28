@@ -4,13 +4,9 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from "
 import { usePathname, useRouter } from "next/navigation";
 import { DEFAULT_LANGUAGE, isLanguage, LANGUAGE_COOKIE, type Language } from "@/lib/language";
 import { isGameBoyHost } from "@/lib/gameboy/site";
+import { SITE_TITLE } from "@/lib/site-copy";
 
 export type { Language } from "@/lib/language";
-
-const PAGE_TITLES: Record<Language, string> = {
-  en: "Alexis Reyna — Full-stack Developer",
-  es: "Alexis Reyna — Desarrollador Full-stack",
-};
 
 type LanguageContextValue = {
   language: Language;
@@ -37,7 +33,7 @@ export function LanguageProvider({ children, initialLanguage = DEFAULT_LANGUAGE 
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.documentElement.lang = language;
-      if (pathname === "/" && !isGameBoyHost(window.location.host)) document.title = PAGE_TITLES[language];
+      if (pathname === "/" && !isGameBoyHost(window.location.host)) document.title = SITE_TITLE[language];
     }
   }, [language, pathname]);
 

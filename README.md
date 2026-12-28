@@ -82,6 +82,8 @@ A wheel/swipe-driven sequence that advances one panel at a time and tints the br
 
 - `/legacy` — the previous "PokeFolio" retro portfolio (`src/components/legacy/pokefolio/*`), with its own music context, projects, and about pages.
 - `/projects/[id]` — per-project detail route.
+- `/cv` — the CV as a plain page.
+- `/nous` — the page sent with the Nous Research applications. English only, `noindex`, and not linked from the site.
 
 `AppChrome` hides the shared nav/status shell on `/legacy` and the other pages listed in `HIDE_CHROME_PREFIXES` in `src/components/app-chrome.tsx`.
 
@@ -94,9 +96,15 @@ A wheel/swipe-driven sequence that advances one panel at a time and tints the br
 
 ## Internationalization (EN/ES)
 
-The supported languages are English and Spanish (`src/lib/language.ts`). `useLanguage()` shares the selection across the desktop, blog, project pages, invitations and legacy portfolio. The choice is saved in `localStorage` and a same-site cookie. Server-rendered pages read that cookie; switching languages refreshes their content and updates `<html lang>`. Unsupported saved values fall back to Spanish, the site default. Existing bilingual copy stays near its component; shared UI translations live in `src/lib/locale-copy.json`, and the blog article has its own English translation file. Code samples, project names and URLs retain their original values.
+The supported languages are English and Spanish (`src/lib/language.ts`). `getRequestLanguage()` picks one for every server render, in this order:
 
-The root layout reads the language cookie, so pages render per request rather than using a single globally cached language. No translation service or additional runtime dependency is required.
+1. The language the visitor chose with a switcher, saved in the `app_lang` cookie.
+2. The visitor's country, from the `x-vercel-ip-country` header Vercel sets from their IP: Spanish in Spanish-speaking countries, English everywhere else. The site never reads or stores the IP.
+3. Spanish, when there is no header, as in local development. To see the English default locally, send the header yourself: `curl -H "x-vercel-ip-country: US" http://localhost:3000`.
+
+`useLanguage()` shares the selection across the desktop, blog, project pages and invitations; switching languages refreshes the server-rendered content and updates `<html lang>`. Existing bilingual copy stays near its component; shared UI translations live in `src/lib/locale-copy.json`, and the blog article has its own English translation file. Code samples, project names and URLs retain their original values.
+
+The root layout reads the request, so pages render per visitor and are never cached in one language for everyone. No translation service or additional runtime dependency is required.
 
 ---
 
@@ -104,6 +112,8 @@ The root layout reads the language cookie, so pages render per request rather th
 
 - **Add/adjust a home panel:** edit the `PANELS` array and imports in `src/components/v3/hero-carousel-sequence.tsx`.
 - **Add or edit a case study:** add the project to `CURATED_PROJECTS` and its entry to `CASE_STUDIES` in `src/lib/desktop/portfolio-content.ts`.
+- **Page title and description:** `src/lib/site-copy.ts`.
+- **Project order:** `CURATED_PROJECTS` for the lists, `DESKTOP_ORDER` in `src/lib/desktop/project-details.ts` for the desktop icons.
 - **Project data:** `src/components/v3/data/` and `src/components/data/`.
 - **Per-panel top-bar color:** `PANEL_THEME_COLORS` in `hero-carousel-sequence.tsx`.
 - **Hero art:** animated WebP at `public/coffee-desktop.webp` plus its first frame, `public/coffee-desktop-still.webp`, which paints with the page until the animation has downloaded. The original GIF (`public/16.gif`) was removed to keep the repo small; recover it from git history with `git show 68d4f0d:public/16.gif > 16.gif`. Mobile uses its existing smaller assets in `public/mobile/`.

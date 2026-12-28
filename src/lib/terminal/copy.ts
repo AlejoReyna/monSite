@@ -7,10 +7,10 @@ export const TERMINAL_ABOUT: Record<Language, string> = {
 
 export const TERMINAL_COPY = {
   en: {
-    whoamiCommand: "whoami", taglineLead: "AI agents, cloud and", taglineAccent: "payments.",
+    whoamiCommand: "whoami", taglineLead: "AI agents, inference and", taglineAccent: "cloud.",
     downloadCv: "Download CV", contactMe: "Contact me", introActions: "CV, contact and profiles", askAssistant: "Ask my assistant",
     assistantInvitation: "Or talk to my AI assistant :)", socialLinks: "Social profiles",
-    geminiStart: "To get started:", geminiProjects: "to see Clabe402, Cards402, AI Penguins and more.", geminiProjectsShort: "my projects",
+    geminiStart: "To get started:", geminiProjects: "to see Clabe402, AI Penguins, Cards402 and more.", geminiProjectsShort: "my projects",
     geminiCv: "downloads my CV", geminiCvShort: "CV", geminiContact: "to write to me", geminiContactShort: "write to me", geminiAsk: "Ask my assistant anything, or ", geminiAskShort: "Ask my assistant, or ",
     geminiInvitation: "Ask my assistant or type /projects", geminiInvitationShort: "Ask my assistant",
     navigation: "Navigation", destination: "Destination", command: "Command",
@@ -24,7 +24,7 @@ export const TERMINAL_COPY = {
     projectHint: "Explore selected work", aboutHint: "Background & skills", contactHint: "Send Alexis a message", aiHint: "Start a conversation",
     menuHint: "↑ ↓ navigate · enter select", placeholder: "Type a command or a question…", aiPlaceholder: "Ask about Alexis, his work, or an idea…",
     assistantIntro: "You're chatting with Alexis's AI assistant. Ask about his experience, his projects, or hiring him.",
-    examples: ["Walk me through your payments experience", "What did you own at Inverater?", "Are you open to new roles?"],
+    examples: ["How does Clabe402 serve open models?", "What did you own at Inverater?", "Are you open to new roles?"],
     // Conversation openers, index-aligned across languages: one per page load, the next one on every reload.
     openers: [
       "What did a normal day at Inverater actually look like?", "Sell me on the Beatles. You get one song.", "React or Vue? Yes, I'm starting an argument.",
@@ -46,10 +46,10 @@ export const TERMINAL_COPY = {
     close: "Close terminal", minimize: "Minimize terminal", maximize: "Maximize terminal", restore: "Restore terminal", transcript: "Terminal output", draft: "Terminal input",
   },
   es: {
-    whoamiCommand: "whoami", taglineLead: "Agentes de IA, nube y", taglineAccent: "pagos.",
+    whoamiCommand: "whoami", taglineLead: "Agentes de IA, inferencia y", taglineAccent: "nube.",
     downloadCv: "Descargar CV", contactMe: "Contáctame", introActions: "CV, contacto y perfiles", askAssistant: "Pregúntale a mi asistente",
     assistantInvitation: "O habla con mi asistente de IA :)", socialLinks: "Redes sociales",
-    geminiStart: "Para empezar:", geminiProjects: "para ver Clabe402, Cards402, AI Penguins y más.", geminiProjectsShort: "mis proyectos",
+    geminiStart: "Para empezar:", geminiProjects: "para ver Clabe402, AI Penguins, Cards402 y más.", geminiProjectsShort: "mis proyectos",
     geminiCv: "descarga mi CV", geminiCvShort: "CV", geminiContact: "para escribirme", geminiContactShort: "escríbeme", geminiAsk: "Pregúntale a mi asistente lo que quieras, o ", geminiAskShort: "Pregúntale a mi asistente, o ",
     geminiInvitation: "Pregúntale a mi asistente o escribe /projects", geminiInvitationShort: "Pregúntale a mi asistente",
     navigation: "Navegación", destination: "Destino", command: "Comando",
@@ -63,7 +63,7 @@ export const TERMINAL_COPY = {
     projectHint: "Explora mi trabajo", aboutHint: "Experiencia y habilidades", contactHint: "Envíale un mensaje a Alexis", aiHint: "Inicia una conversación",
     menuHint: "↑ ↓ navegar · enter seleccionar", placeholder: "Escribe un comando o una pregunta…", aiPlaceholder: "Pregunta sobre Alexis, su trabajo o una idea…",
     assistantIntro: "Estás hablando con el asistente IA de Alexis. Pregunta por su experiencia, sus proyectos o cómo contratarlo.",
-    examples: ["Cuéntame tu experiencia en pagos", "¿De qué eras responsable en Inverater?", "¿Estás abierto a nuevas oportunidades?"],
+    examples: ["¿Cómo sirve Clabe402 los modelos abiertos?", "¿De qué eras responsable en Inverater?", "¿Estás abierto a nuevas oportunidades?"],
     openers: [
       "A ver, ¿cómo era un día normal en Inverater?", "Convénceme de escuchar a los Beatles. Una canción.", "¿React o Vue? Sí, vengo a armar pleito.",
       "¿Quién eres cuando LinkedIn no te está viendo?", "¿Programando pagos revisas cada cero tres veces?", "La neta: ¿lo del café es gusto o dependencia?",

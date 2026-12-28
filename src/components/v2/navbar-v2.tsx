@@ -73,6 +73,7 @@ export default function NavbarV2() {
     borderRadius: 999,
     cursor: "pointer",
     padding: "10px 18px",
+    whiteSpace: "nowrap",
     transition: "border-color 0.2s, background 0.2s",
   };
 
@@ -233,7 +234,7 @@ export default function NavbarV2() {
                 className="nav-contact-pill"
                 style={contactPillStyle}
               >
-                {t("getInTouch", language)}
+                {t("getInTouchShort", language)}
               </button>
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -593,6 +594,17 @@ export default function NavbarV2() {
           font-size: 0.66rem !important;
           letter-spacing: 0.18em !important;
           padding: 7px 13px !important;
+        }
+
+        /* Narrow phones: keep the name and its brackets on one line. Blog
+           stays reachable from the drawer. */
+        .nav-mobile .brand-text-anim,
+        .nav-mobile .arrow-right-anim { white-space: nowrap; }
+        @media (max-width: 374px) {
+          .nav-mobile { padding: 0 14px !important; }
+        }
+        @media (max-width: 345px) {
+          .nav-mobile .nav-blog-link { display: none; }
         }
 
         body.is-inverater-panel-active .nav-v2-shell,

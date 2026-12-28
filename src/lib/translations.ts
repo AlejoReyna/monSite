@@ -6,6 +6,11 @@ export const translations = {
     en: "Get in touch",
     es: "Hablemos",
   },
+  // The phone header has no room for the full English label.
+  getInTouchShort: {
+    en: "Contact",
+    es: "Hablemos",
+  },
   letsTalk: {
     en: "let's get in touch!",
     es: "¡hablemos!",

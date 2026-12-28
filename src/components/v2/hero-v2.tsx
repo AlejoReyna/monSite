@@ -10,6 +10,7 @@ import DesktopTerminalWindow from "./desktop-terminal-window";
 import { useLanguage } from "@/components/lang-context";
 import type { Language } from "@/components/lang-context";
 import { ICON_COLUMN_STRIP } from "@/lib/desktop/icon-layout";
+import { SITE_TITLE } from "@/lib/site-copy";
 import { initialTerminalSessions, terminalSessionsReducer } from "@/lib/terminal/sessions";
 
 /* The terminal opens beside the desktop icons, never on top of them: the icon
@@ -23,10 +24,6 @@ const SCROLL_PROMPT: Record<Language, string> = {
   es: "Desliza hacia abajo para ver mis proyectos!",
 };
 
-const HERO_TITLE: Record<Language, string> = {
-  en: "Alexis Reyna — Full-stack Developer & UI Engineer",
-  es: "Alexis Reyna — Desarrollador Full-stack & UI Engineer",
-};
 type HeroV2Props = {
   /**
    * Inside `HeroCarouselSequence` the hero stays in a sticky frame; window-based
@@ -116,7 +113,7 @@ export default function HeroV2({
       style={{ backgroundColor: noBgImage ? "#08080a" : "#008080" }}
     >
       {/* Page heading for screen readers */}
-      <h1 className="sr-only">{HERO_TITLE[language]}</h1>
+      <h1 className="sr-only">{SITE_TITLE[language]}</h1>
 
       {!noBgImage && (
         <DesktopPicker

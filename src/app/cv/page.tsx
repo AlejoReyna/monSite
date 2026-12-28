@@ -48,7 +48,7 @@ export default async function CvPage() {
       <nav className={styles.toolbar} aria-label="CV">
         <Link href="/" className={styles.back}>← {copy.back}</Link>
         <div className={styles.toolbarActions}>
-          <LanguageSwitcher size="sm" />
+          <LanguageSwitcher size="sm" surface="light" />
           <a className={styles.download} href={CV_PDF} download>{copy.download}</a>
         </div>
       </nav>

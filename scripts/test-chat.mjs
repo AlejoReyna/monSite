@@ -221,6 +221,7 @@ test('topics survive missing accents, slang and the other language', () => {
   for (const [question, topic] of [
     ['cuanto cobras', 'hiring'], ['cuanto llevas buscando chamba', 'hiring'], ['puedo contratarte?', 'hiring'],
     ['que tecnologias usas', 'tech'], ['sabes python', 'tech'], ['Did you write it in Go?', 'tech'],
+    ['¿Estás abierto a nuevas oportunidades?', 'hiring'], ['Are you open to new roles?', 'hiring'],
     ['What did you do with payments?', 'experience'], ['a que te dedicas', 'experience'],
     ['tell me about your smart contracts', 'projects'], ['cuentame de tus contratos inteligentes', 'projects'],
     ['Búrlate de mis 47 pestañas abiertas.', 'personal'], ['te gusta el cafe', 'personal'],
